@@ -289,6 +289,35 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
 #capPanel .btns{display:flex;gap:8px;flex-wrap:wrap}#capPanel .btns .btn{flex:1 1 160px}
 #rearWarn b{font:700 15px var(--f-disp);letter-spacing:.1em;color:#ff4d6d}#rearWarn span{font-size:11px}
 @keyframes rearBlink{50%{border-color:transparent}}
+/* armas pegaditas abajo a la derecha */
+#touch .tbtns{grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+#touch #tMis{grid-column:1;grid-row:1;align-self:end}#touch #tBomb{grid-column:1;grid-row:2;align-self:start}#touch #tFire{grid-column:2;grid-row:1/3;align-self:center}
+/* giros, freno y acelerar: columna a la orilla, encima de las armas */
+#touch .thr{position:absolute;right:0;bottom:calc(100% + 10px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-wrap:nowrap;max-width:none;grid-column:auto}
+#touch .thr .tb.sm{height:34px;padding:0 12px;font-size:10px;min-width:74px}
+#touch #tScope{color:#7fd4ff;border-color:#4fc8ff}
+#touch #tView{right:auto;left:max(12px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 44px)!important;top:auto!important;height:32px;font-size:10px;padding:0 12px}
+/* teléfono de lado: todo más compacto y pegado a las orillas */
+@media (orientation:landscape) and (max-height:520px){
+  #touch .tbtns{gap:6px;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  #touch #tFire{width:76px;height:76px}#touch #tMis,#touch #tBomb{width:50px;height:50px}
+  #touch .thr{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:5px;bottom:calc(100% + 6px)}
+  #touch .thr .tb.sm{height:30px;min-width:66px;padding:0 10px}
+  #touch #tScope .t{display:none}
+  #msg{top:calc(env(safe-area-inset-top,0px) + 150px)!important;font-size:clamp(14px,2.2vw,19px)!important;padding-left:max(240px,env(safe-area-inset-left,0px))!important;padding-right:max(240px,env(safe-area-inset-right,0px))!important}
+  #rearWarn{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 124px);padding:4px 12px}#rearWarn b{font-size:12px}#rearWarn span{font-size:10px}
+  #misHud{top:calc(env(safe-area-inset-top,0px) + 110px)!important;font-size:11px;padding:3px 8px}
+  #enemyComm{left:max(8px,env(safe-area-inset-left,0px))!important;transform:none!important;width:min(360px,46vw)!important;top:calc(env(safe-area-inset-top,0px) + 4px)!important}
+}
+@media (orientation:portrait){#msg{top:calc(env(safe-area-inset-top,0px) + 190px)!important;font-size:clamp(16px,4.6vw,26px)!important}}
+/* ---------- telescopio de la nave nodriza ---------- */
+#scope{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent min(34vw,34vh),rgba(0,4,10,.88) calc(min(34vw,34vh) + 2px));}
+#scope .ring{position:absolute;left:50%;top:50%;width:min(68vw,68vh);height:min(68vw,68vh);transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(127,212,255,.75);box-shadow:0 0 20px rgba(80,180,255,.4) inset}
+#scope .ch{position:absolute;left:50%;top:50%;background:rgba(127,212,255,.8)}#scope .ch.h{width:min(60vw,60vh);height:1px;transform:translate(-50%,-50%)}#scope .ch.v{height:min(60vw,60vh);width:1px;transform:translate(-50%,-50%)}
+#scope .dot{position:absolute;left:50%;top:50%;width:16px;height:16px;border:2px solid #ff5070;border-radius:50%;transform:translate(-50%,-50%)}
+#scope .lbl{position:absolute;left:50%;top:calc(50% + min(34vw,34vh) + 8px);transform:translateX(-50%);font:700 12px var(--f-disp);letter-spacing:.14em;color:#7fd4ff;white-space:nowrap;text-align:center}
+#scope .tgt{position:absolute;left:50%;top:calc(50% - min(34vw,34vh) - 30px);transform:translateX(-50%);font:700 13px var(--f-disp);letter-spacing:.06em;color:#ffd0d8;white-space:nowrap;background:rgba(40,6,14,.7);border:1px solid rgba(255,80,110,.6);border-radius:8px;padding:3px 10px}
+#scope .tgt.lock{color:#fff;background:rgba(160,20,40,.8);border-color:#ff5070}
 #galMap .galList{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;max-height:52vh;overflow:auto;margin:10px 0}
 #galMap .gl{text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
 #galMap .gl b{font:700 15px var(--f-disp)}#galMap .gl span{font-size:11px;color:var(--dim)}#galMap .gl.here{border-color:var(--good);cursor:default}#galMap .gl.prev{border-color:#ffd23f}
@@ -466,6 +495,7 @@ body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:
         <button class="iconbtn" id="voiceBtn" aria-label="Voz del narrador">VOZ</button>
         <button class="iconbtn" id="langBtn" aria-label="Idioma de las voces: español o inglés">ES</button>
         <button class="iconbtn" id="viewBtn" aria-label="Cambiar vista de la nave nodriza" hidden>VISTA</button>
+        <button class="iconbtn" id="scopeBtn" aria-label="Telescopio de la nave nodriza" hidden>🔭</button>
         <button class="iconbtn" id="galBtn" aria-label="Viajar a otra galaxia">GAL</button>
         <button class="iconbtn" id="pauseBtn" aria-label="Pausa">II</button>
       </div>
@@ -500,13 +530,14 @@ body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:
   <button class="tb" id="tCrouch" aria-label="Agacharse">AGACHAR</button><button class="tb wact" id="tPunch" aria-label="Golpe">GOLPE</button><button class="tb wact" id="tKick" aria-label="Patada">PATADA</button><button class="tb wact" id="tHop" aria-label="Brincar">BRINCAR</button>
   <button class="tb sm vw" id="tView" aria-label="Cambiar vista" hidden>Ver nave completa</button>
   <div class="tbtns">
-    <div class="thr"><button class="tb sm" id="tTurnL" aria-label="Girar 90 grados a la izquierda">◀ 90°</button><button class="tb sm" id="tTurn" aria-label="Pirueta de 180 grados">180°</button><button class="tb sm" id="tTurnR" aria-label="Girar 90 grados a la derecha">90° ▶</button><button class="tb sm" id="tSlow" aria-label="Frenar">FRENO</button><button class="tb sm" id="tFast" aria-label="Acelerar">ACEL</button></div>
+    <div class="thr"><button class="tb sm" id="tTurnL" aria-label="Girar 90 grados a la izquierda">◀ 90°</button><button class="tb sm" id="tTurn" aria-label="Pirueta de 180 grados">180°</button><button class="tb sm" id="tTurnR" aria-label="Girar 90 grados a la derecha">90° ▶</button><button class="tb sm" id="tSlow" aria-label="Frenar">FRENO</button><button class="tb sm" id="tFast" aria-label="Acelerar">ACEL</button><button class="tb sm" id="tScope" aria-label="Telescopio" hidden>🔭<span class="t"> TELESCOPIO</span></button></div>
     <button class="tb" id="tMis" aria-label="Misil"><span id="tMisT">DARDO</span><span class="num" id="tMisN">10</span></button>
     <button class="tb" id="tFire" aria-label="Disparar">FUEGO</button>
     <button class="tb" id="tBomb" aria-label="Bomba">BOMBA<span class="num" id="tBombN">3</span></button>
   </div>
 </div>
 
+<div id="scope" hidden aria-hidden="true"><div class="ring"></div><div class="ch h"></div><div class="ch v"></div><div class="dot"></div><div class="tgt" id="scopeTgt" hidden></div><div class="lbl">TELESCOPIO ×6 · T o 🔭 para salir</div></div>
 <div id="capPanel" hidden role="dialog" aria-label="Capitán">
   <div class="cp">
     <div class="cpTop"><img id="cpImg" alt=""><div><div class="eyebrow" id="cpEye"></div><h2 id="cpName"></h2></div></div>
@@ -1414,7 +1445,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();const wasDown=keys[k]
   if(WALK_ST.includes(S.state)&&PW_ME&&(k==='f'||k==='k'||k==='j')){const t={f:'punch',k:'kick',j:'jump'}[k];if(!(k==='j'&&S.state==='explore'))dollAction(t);}
   if(S.state==='globe'){gbKey(k,e);return;}if(S.state==='atmo'){atKey(k,e);return;}if(S.state==='explore'){exKey(k,e);return;}if(S.state==='city'){cityKey(k,e);return;}if(S.state==='mother'){msKey(k,e);return;}if(S.state==='hangar'){hgKey(k,e);return;}if(S.state==='arena'){arKey(k,e);return;}
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
-  if(k==='e'||k==='m')fireMissile();if(k==='q'||k==='b')dropBomb();if(k==='p'||k==='escape')togglePause();if(k==='l')landAction();if(k==='n')startDock();if(k==='r')startUturn();if(k==='g')openGalMap();if(k==='v')toggleView();if(k==='c')startPod();});
+  if(k==='e'||k==='m')fireMissile();if(k==='q'||k==='b')dropBomb();if(k==='p'||k==='escape')togglePause();if(k==='t')toggleScope();if(k==='l')landAction();if(k==='n')startDock();if(k==='r')startUturn();if(k==='g')openGalMap();if(k==='v')toggleView();if(k==='c')startPod();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 const jz=$('joyzone'),joyEl=$('joy'),knob=$('knob');
 jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);joy.ox=e.clientX;joy.oy=e.clientY;joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px';joyEl.style.display='block';$('joyhint').hidden=true;});
@@ -1657,7 +1688,7 @@ function explosion(x,y,z,scale,col){const n=(26*scale)|0,dr=LEVELS[S.lvl].speed*
   for(let i=0;i<n;i++){const v=new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1)).normalize().multiplyScalar(R(8,30)*scale);sparks.emit(x,y,z,v.x,v.y,v.z,R(.4,1.1),Math.random()<.5?col:COL.hot,dr);}
   for(let i=0;i<(6*scale|0)+3;i++){const v=new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1)).multiplyScalar(R(2,8)*scale);puffs.emit(x,y,z,v.x,v.y,v.z,R(.4,.8),i%2?COL.fire:col,dr);}
   const f=glowSprite(0xfff0d0,2*scale,1);f.position.set(x,y,z);scene.add(f);flashes.push({o:f,t:0,max:.35,s0:2*scale,s1:12*scale});}
-function targets(){const a=[];for(const e of enemies)if(e.alive)a.push(e);for(const r of rocks)if(r.alive&&r.inLane)a.push(r);for(const m of mines)if(m.alive)a.push(m);if(S.boss&&S.boss.alive&&S.boss.entered)a.push(S.boss);if(S.rival&&S.rival.alive&&S.rival.dist<420)a.push(S.rival);if(S.misObj)for(const c of S.misObj.cores)if(c.alive&&c.dist<330)a.push(c);return a;}
+function targets(){const a=[];for(const e of enemies)if(e.alive)a.push(e);for(const r of rocks)if(r.alive&&r.inLane)a.push(r);for(const m of mines)if(m.alive)a.push(m);if(S.boss&&S.boss.alive&&S.boss.entered)a.push(S.boss);const rg=S.scope?SCOPE_RANGE:0;if(S.rival&&S.rival.alive&&S.rival.dist<Math.max(420,rg))a.push(S.rival);if(S.misObj)for(const c of S.misObj.cores)if(c.alive&&c.dist<Math.max(330,rg))a.push(c);return a;}
 const ptsMul=()=>1+Math.max(0,S.thr-1)*.6;
 function damage(t,dmg){if(!t.alive)return;t.hp-=dmg;
   if(t.kind==='enemy'){t.flash=.08;if(t.hp<=0)killEnemy(t);}
@@ -2123,7 +2154,7 @@ function spawnMisObj(){const a=capState.act;if(!a)return;const C0=misColors();co
   scene.add(g);S.misObj=O;const en=enemyShipsN();
   capComm(a.type==='caza'?'Escuadrón enemigo localizado. Vuela hacia la señal roja y derriba sus '+en+'.':a.type==='territorio'?'La baliza enemiga está marcada en tu radar. Entra al círculo y resiste hasta capturarlo.':'La ciudad enemiga está en tu radar. Destruye sus reactores rojos.',7,a.from);}
 function removeMis(){const O=S.misObj;if(!O)return;scene.remove(O.o);disposeScene(O.o);for(const c of O.cores){scene.remove(c.o);disposeScene(c.o);}S.misObj=null;}
-function misUpdate(dt,spd,playing){if(S.state==='play'&&!S.paused){S.misHT=(S.misHT||0)-dt;if(S.misHT<=0){S.misHT=.3;misHudUpd();}}
+function misUpdate(dt,spd,playing){if(S.state==='play'&&!S.paused){S.misHT=(S.misHT||0)-dt;if(S.misHT<=0){S.misHT=.2;misHudUpd();scopeTick();}}else if(S.scope||!$('tScope').hidden)scopeTick();
   const a=capState.act;if(S.state==='play'&&a&&a.gal===S.lvl&&!S.misObj&&!S.bh&&S.time>(S.misSpawnT||0))spawnMisObj();
   const O=S.misObj;if(!O)return;O.t+=dt;
   if(playing){const dz=spd*.9*dt;O.o.position.z+=dz;}
@@ -2155,6 +2186,16 @@ function spawnCitadel(d){const b=buildCitadel();const sd=Math.random()<.5?-1:1;b
   b.g.rotation.y=-sd*Math.PI/2+R(-.35,.35);scene.add(b.g);S.citadel={o:b.g,blink:b.blink,bays:b.bays,mc:b.mc,dist:d||2300,told:false};
   msg(b.mc.name+' a la vista: una ciudad en el espacio','#7fd4ff',3.2);setTimeout(capHint,3500);say('Atención: '+b.mc.name+' a la vista. Solo las naves nodrizas pueden aterrizar en su gran hangar.');}
 function citDoorsClose(){const c=S.citadel;if(!c)return;for(const b of c.bays){if(b.doors)for(const d of b.doors){d.o.scale.y=1;d.o.position.y=d.s*4.3;}if(b.warn)for(const w of b.warn)w.material.opacity=0;}}
+const SCOPE_RANGE=1500;
+function toggleScope(on){if(on==null)on=!S.scope;if(on&&(!S.flyMother||S.state!=='play'))on=false;S.scope=on;$('scope').hidden=!on;$('tScope').classList.toggle('on',on);$('scopeBtn').classList.toggle('on',on);
+  if(on){msg('Telescopio','#7fd4ff',1);if(actx&&!S.muted)tone('sine',900,1400,.12,.04);}}
+function scopeTick(){const fm=S.flyMother&&S.state==='play';$('tScope').hidden=!fm;$('scopeBtn').hidden=!fm;if(S.scope&&!fm)toggleScope(false);if(!S.scope)return;
+  /* objetivo más cerca del centro de la mira */
+  let best=null,bs=1e9;const cand=[];for(const e of enemies)if(e.alive)cand.push([e.o.position,e.mis?(isDraco()?'Caza de la Alianza':'Caza Draco'):'Enemigo']);
+  if(S.rival&&S.rival.alive)cand.push([S.rival.o.position,'Nodriza enemiga '+S.rival.mc.name]);if(S.misObj){cand.push([S.misObj.o.position,'Objetivo de misión']);for(const c of S.misObj.cores)if(c.alive)cand.push([c.o.position,'Reactor enemigo']);}
+  if(S.boss&&S.boss.alive)cand.push([S.boss.o.position,'Jefe enemigo']);
+  for(const [p,n] of cand){if(p.z>-5)continue;const a=Math.hypot(p.x,p.y)/(-p.z);if(a<.08&&a<bs){bs=a;best=[p,n];}}
+  const el=$('scopeTgt');if(best){const d=best[0].length();el.textContent=best[1]+' · '+(d/130).toFixed(1)+' km'+(d<SCOPE_RANGE&&bs<.02?' · ¡EN LA MIRA!':'');el.classList.toggle('lock',d<SCOPE_RANGE&&bs<.02);el.hidden=false;}else el.hidden=true;}
 function capHint(){if(!capDone(S.lvl)&&!capState.act&&S.state==='play'){capComm('Piloto, preséntate en la '+citNameOf(S.lvl)+'. Necesito tu nave nodriza para una misión contra la '+enemyFacN()+'.',8);}}
 function citadelAhead(){/* al tomar el mando de la nodriza, la ciudadela queda enfrente y cerca */const c=S.citadel;if(!c){spawnCitadel(1500);return;}
   if(c.o.position.z>-300||c.dist>2400){const sd=c.o.position.x>=0?1:-1;c.o.position.copy(farDir(sd,1500,.2,.5));c.o.position.y=Math.max(-80,Math.min(120,c.o.position.y));c.o.rotation.y=-sd*Math.PI/2+R(-.3,.3);c.told=false;}
@@ -4017,7 +4058,7 @@ function openPilotView(i){PV.i=i;PV.k=0;const pl=pvPilot();if(!pl)return;const c
 function pvStop(){if(PV.spin){clearInterval(PV.spin);PV.spin=null;}PV.walk=false;$('pilotView').classList.remove('walking');$('pvSpin').classList.remove('on');$('pvWalk').classList.remove('on');}
 function pvTurn(d){PV.k+=d;pvRender();}
 function closePilotView(){pvStop();$('pilotView').hidden=true;pilotCards();}
-$('pvBack').addEventListener('click',closePilotView);$('cpNo').addEventListener('click',()=>{$('capPanel').hidden=true;});$('cpOk').addEventListener('click',()=>{if($('cpOk').dataset.mode==='accept')capAccept();else $('capPanel').hidden=true;});$('cyArrSkip').addEventListener('click',()=>{if(CT&&CT.arrive)CT.arrive.t=Math.max(CT.arrive.t,12.5);});$('pvL').addEventListener('click',()=>pvTurn(-1));$('pvR').addEventListener('click',()=>pvTurn(1));
+$('pvBack').addEventListener('click',closePilotView);$('tScope').addEventListener('pointerdown',e=>{e.preventDefault();toggleScope();});$('scopeBtn').addEventListener('click',()=>toggleScope());$('cpNo').addEventListener('click',()=>{$('capPanel').hidden=true;});$('cpOk').addEventListener('click',()=>{if($('cpOk').dataset.mode==='accept')capAccept();else $('capPanel').hidden=true;});$('cyArrSkip').addEventListener('click',()=>{if(CT&&CT.arrive)CT.arrive.t=Math.max(CT.arrive.t,12.5);});$('pvL').addEventListener('click',()=>pvTurn(-1));$('pvR').addEventListener('click',()=>pvTurn(1));
 $('pvViews').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PV.k=PV_ORDER.indexOf(b.dataset.v);pvRender();});
 $('pvOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pl=pvPilot();try{localStorage.setItem('hde_outfit_'+pilotSlug(pl),b.dataset.o);}catch(_){}for(const z of $('pvOut').children)z.classList.toggle('on',z===b);pvRender();if(actx&&!S.muted)tone('sine',600,900,.08,.05);});
 $('pvSpin').addEventListener('click',()=>{const on=!PV.spin;pvStop();if(on){PV.spin=setInterval(()=>pvTurn(1),700);$('pvSpin').classList.add('on');}});
@@ -4416,6 +4457,7 @@ function update(dt){const L=LEVELS[S.lvl];S.time+=dt;const T=S.time;const playin
       if(Math.abs(jx)>.9&&!S.jxOut){S.jxOut=Math.sign(jx);if(S.jxLast&&S.jxLast.d===S.jxOut&&now-S.jxLast.t<.38){startTurn(Math.PI/2,S.jxOut,'roll');S.jxLast=null;}else S.jxLast={d:S.jxOut,t:now};}else if(Math.abs(jx)<.45)S.jxOut=0;
       if(jy>.9&&!S.jyOut){S.jyOut=1;if(S.jyLast&&now-S.jyLast<.38){startUturn();S.jyLast=0;}else S.jyLast=now;}else if(jy<.45)S.jyOut=0;}
     if(S.uturn>0){const d=Math.min(S.uturn,dt*(S.uturnKind==='loop'?4.6:5.2));yaw+=d*S.uturnDir;S.uturn-=d;}
+    if(S.scope){yaw*=.3;pitch*=.3;}
     if(S.state==='play')worldTurn(yaw,pitch);
     S.rearT=(S.rearT||0)-dt;if(S.rearT<=0){S.rearT=.3;if(!S.turnHint&&S.time>8){S.turnHint=1;msg(isTouch?'Mueve el control 2 veces a un lado: giro de 90° · 2 veces abajo: pirueta de 180°':'Doble toque ◀ ▶ (A/D): giro de 90° · doble ▼ (S) o R: pirueta de 180°','#7fd4ff',4.5);}let th=null,bd=1e9;for(const e of enemies){if(!e.alive)continue;const p=e.o.position;if(p.z>6&&p.z<120){const d=p.lengthSq();if(d<bd){bd=d;th=p;}}}
       if(!th&&S.rival&&S.rival.alive&&S.rival.o.position.z>10&&S.rival.dist<500)th=S.rival.o.position;
@@ -4449,14 +4491,14 @@ function update(dt){const L=LEVELS[S.lvl];S.time+=dt;const T=S.time;const playin
   /* camera */
   S.shake=Math.max(0,S.shake-dt*2.5);const sh=S.shake;
   if(S.flyMother){S.mvT=(S.mvT||0)+dt;if(!S.viewSet&&!S.cockpit&&S.mvT>4.2&&(S.state==='play'||S.state==='intro')){S.cockpit=true;S.camBlend=1.6;}
-    if(!!S.cockpit!==S._lblCk)viewLbl();if(S.cdock){}else if(S.cockpit){camDes.set(P.x,P.y+.9,-4.6);lookDes.set(P.x,P.y+.7,-60);}else{camDes.set(P.x*.55,P.y*.5+6.2,24);lookDes.set(P.x*.75,P.y*.7+1.6,-30);}
+    if(!!S.cockpit!==S._lblCk)viewLbl();if(S.cdock){}else if(S.scope){camDes.set(P.x,P.y+1.6,-20);lookDes.set(P.x,P.y+1.4,-900);}else if(S.cockpit){camDes.set(P.x,P.y+.9,-4.6);lookDes.set(P.x,P.y+.7,-60);}else{camDes.set(P.x*.55,P.y*.5+6.2,24);lookDes.set(P.x*.75,P.y*.7+1.6,-30);}
     ckShow(S.cockpit&&(playing||S.state==='warp')?clamp((8-camBase.z)/9,0,1):0);if(ship.userData.ring)ship.userData.ring.rotation.z+=dt*.25;
     if(ship.userData.blink)ship.userData.blink.forEach((b,i)=>{b.material.opacity=((T*1.3+i*.3)%1)<.5?1:.15;});}
   else if(!freeFly){camDes.set(P.x*.55,P.y*.5+3.2,11);lookDes.set(P.x*.75,P.y*.7+.6,-24);}
   const ck=freeFly?Math.min(1,dt*3.2):Math.min(1,dt*S.camBlend);S.camBlend=Math.min(60,S.camBlend+dt*12);
   camBase.lerp(camDes,ck);camLook.lerp(lookDes,ck);
   camera.position.copy(camBase);camera.position.x+=R(-sh,sh)*.4;camera.position.y+=R(-sh,sh)*.4;camera.lookAt(camLook);if(playing&&!freeFly)camera.rotateZ(-FLY.yr*.07);
-  let fov=baseFov+(playing?(S.thr-1)*(S.flyMother?6:8):0)+(S.flyMother&&S.cockpit?8:0);if(S.state==='warp'){const w=S.warpT;fov=baseFov+(w<1.6?w/1.6:Math.max(0,1-(w-1.6)/1.4))*45;}
+  let fov=baseFov+(playing?(S.thr-1)*(S.flyMother?6:8):0)+(S.flyMother&&S.cockpit?8:0);if(S.state==='warp'){const w=S.warpT;fov=baseFov+(w<1.6?w/1.6:Math.max(0,1-(w-1.6)/1.4))*45;}if(S.scope&&S.state==='play')fov=baseFov/6;
   camera.fov+=(fov-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix();
 
   /* stars */
@@ -4517,7 +4559,7 @@ function update(dt){const L=LEVELS[S.lvl];S.time+=dt;const T=S.time;const playin
       p.x+=s.vx*dt;p.y+=s.vy*dt;p.z+=s.vz*dt;if(Math.random()<.6)sparks.emit(p.x,p.y,p.z,0,0,0,.25,shipCol);if(s.t>3)s.alive=false;}
     else if(s.wave){p.z+=s.vz*dt;p.x=s.bx+Math.sin(s.t*s.wave.f+s.wave.ph)*s.wave.amp*Math.min(1,s.t*6);}
     else{p.x+=s.vx*dt;p.y+=(s.vy||0)*dt;p.z+=s.vz*dt;if(s.kind==='orb'){s.o.scale.setScalar(1+Math.sin(s.t*30)*.15);}}
-    if(p.lengthSq()>115600){s.alive=false;continue;}
+    if(p.lengthSq()>(S.scope?SCOPE_RANGE*SCOPE_RANGE:115600)){s.alive=false;continue;}
     for(const t of tg){if(!t.alive)continue;if(s.hits&&s.hits.has(t))continue;
       if(segHit(p.x,p.y,p.z,s.pz,t,s.extra)){damage(t,s.dmg);for(let i=0;i<2;i++)sparks.emit(p.x,p.y,p.z,R(-6,6),R(-6,6),R(4,14),.3,i?COL.hot:shipCol);
         if(s.kind==='orb')explosion(p.x,p.y,p.z,.5,shipCol);
