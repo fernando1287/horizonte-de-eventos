@@ -2049,9 +2049,9 @@ function citDockUpdate(dt){const D=S.cdock;if(!D)return;D.t+=dt;const t=D.t;let 
   if(t>6.3)$('flash').style.opacity=Math.min(1,(t-6.3)/.6);
   camDes.copy(pos).addScaledVector(dir,-55).add(tmpV.set(0,16,0));lookDes.copy(pos).addScaledVector(dir,60);}
 function enterCitadel(){const c=S.citadel;const MC=c?c.mc:citMC();ship.visible=false;S.state='city';$('hud').hidden=true;setDockUI(false);
-  CT=buildCity(MC);CT.fromCitadel=true;citadelHangar(CT,MC);
+  CT=buildCity(MC);CT.fromCitadel=true;citadelHangar(CT,MC);citadelInterior(CT,MC);
   $('cyEye').textContent=MC.cls+' · '+LEVELS[S.lvl].name;$('cyTitle').textContent=MC.name;
-  $('cyHint').textContent='Bajaste en el hangar de nodrizas. Cruza la puerta gigante para entrar a la ciudad. '+(isTouch?'Camina con el joystick por la ciudad.':'Camina con WASD y pulsa E para hablar, jugar o comprar.');
+  $('cyHint').textContent='Bajaste en el hangar de nodrizas. Cruza la puerta gigante: hay una nave de paseo, torres con elevador y miradores al universo. '+(isTouch?'Camina con el joystick por la ciudad.':'Camina con WASD y pulsa E para hablar, jugar o comprar.');
   $('cyCard').hidden=true;$('cyAct').hidden=true;$('cyGame').hidden=true;$('cyShop').hidden=true;cryUI();$('cityUI').hidden=false;$('touch').hidden=!isTouch;
   hgCam.position.copy(CT.camPos);hgCam.lookAt(CT.look);fadeFlash();if(actx)musicMuffle(false);say('Bienvenido a la '+MC.name+'. Tu nave nodriza quedó en el gran hangar.');}
 function citadelHangar(G,MC){const sc=G.sc,gl=MC.glow;const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.6,roughness:.45,flatShading:true},o));
@@ -2084,7 +2084,148 @@ function citadelHangar(G,MC){const sc=G.sc,gl=MC.glow;const M=(c,o={})=>new THRE
   const pl=new THREE.PointLight(0xffd59a,.7,220);pl.position.set(0,80,130);sc.add(pl);
   /* el piloto baja junto a su nave */
   const pv=G.pilot;pv.x=0;pv.z=165;pv.face=Math.PI;pv.w.g.position.set(pv.x,0,pv.z);G.camPos.set(pv.x*.85,17,pv.z+26);G.look.set(pv.x,9,pv.z-14);}
-function exitCitadel(){if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;removeCitadel();S.citCool=120;
+/* ---------- CIUDADELA POR DENTRO: miradores, torres con pisos y cuartos, nave de paseo ---------- */
+let touchRise=false;
+function spaceViewTex(seed,L){const c=cv(1024,640),x=c.getContext('2d');let s=seed*9301+49297;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280;};
+  const g=x.createLinearGradient(0,0,0,640);g.addColorStop(0,'#02030a');g.addColorStop(.5,'#080a1c');g.addColorStop(1,'#03040c');x.fillStyle=g;x.fillRect(0,0,1024,640);
+  /* banda de la Vía Láctea */
+  x.save();x.translate(512,320);x.rotate(-.35+rnd()*.7);for(let i=0;i<2600;i++){const px=(rnd()-.5)*1400,py=(rnd()+rnd()+rnd()-1.5)*90;x.fillStyle='rgba('+(200+rnd()*55|0)+','+(190+rnd()*50|0)+',255,'+(rnd()*.5)+')';x.fillRect(px,py,1.4,1.4);}
+  for(let i=0;i<10;i++){const gg=x.createRadialGradient((rnd()-.5)*1100,(rnd()-.5)*90,0,(rnd()-.5)*1100,(rnd()-.5)*90,160);gg.addColorStop(0,i%2?'rgba(150,120,255,.16)':'rgba(255,200,160,.13)');gg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gg;x.fillRect(-700,-300,1400,600);}x.restore();
+  for(let i=0;i<500;i++){const r=rnd()<.06?2.2:1;x.fillStyle='rgba(255,255,255,'+(.3+rnd()*.7)+')';x.beginPath();x.arc(rnd()*1024,rnd()*640,r,0,7);x.fill();}
+  /* nebulosa */
+  {const nx=rnd()*1024,ny=rnd()*640,gg=x.createRadialGradient(nx,ny,0,nx,ny,260);gg.addColorStop(0,['rgba(255,90,160,.28)','rgba(90,180,255,.28)','rgba(120,255,190,.22)'][seed%3]);gg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gg;x.fillRect(0,0,1024,640);}
+  /* planetas de la galaxia */
+  const pls=(L.planets||[]).concat([['#c9a56a','#6a4a2a','#f0e0c0'],['#6ab0e0','#20406e','#e0f4ff']]);const n=1+(seed%3===0?2:1);
+  for(let k=0;k<n;k++){const p=pls[(seed+k*2)%pls.length],R2=k===0?90+rnd()*80:30+rnd()*30,px=150+rnd()*724,py=130+rnd()*380;
+    const gg=x.createRadialGradient(px-R2*.4,py-R2*.4,R2*.1,px,py,R2);gg.addColorStop(0,p[2]);gg.addColorStop(.45,p[0]);gg.addColorStop(1,p[1]);x.fillStyle=gg;x.beginPath();x.arc(px,py,R2,0,7);x.fill();
+    x.save();x.beginPath();x.arc(px,py,R2,0,7);x.clip();for(let b=0;b<7;b++){x.fillStyle='rgba(255,255,255,'+(rnd()*.12)+')';x.fillRect(px-R2,py-R2+b*R2*.3+rnd()*10,R2*2,R2*.08+rnd()*6);}
+      const sh=x.createLinearGradient(px-R2,py-R2,px+R2,py+R2);sh.addColorStop(.45,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.75)');x.fillStyle=sh;x.fillRect(px-R2,py-R2,R2*2,R2*2);x.restore();
+    const at=x.createRadialGradient(px,py,R2*.95,px,py,R2*1.18);at.addColorStop(0,'rgba(160,210,255,.35)');at.addColorStop(1,'rgba(160,210,255,0)');x.fillStyle=at;x.beginPath();x.arc(px,py,R2*1.2,0,7);x.fill();
+    if(k===0&&seed%2){x.strokeStyle='rgba(230,210,170,.55)';x.lineWidth=R2*.09;x.beginPath();x.ellipse(px,py,R2*1.8,R2*.42,-.25,0,7);x.stroke();}}
+  /* sol lejano */
+  if(seed%2===0){const sx=rnd()*1024,sy=rnd()*200+40,gg=x.createRadialGradient(sx,sy,0,sx,sy,120);gg.addColorStop(0,'rgba(255,250,230,1)');gg.addColorStop(.08,'rgba(255,230,170,.8)');gg.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=gg;x.fillRect(sx-120,sy-120,240,240);}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+function citadelInterior(G,MC){const sc=G.sc,gl=MC.glow,L=LEVELS[S.lvl];G.walls=[];G.towers=[];G.wins=[];G.alt=1.6;G.drive=false;G.pilot.y=0;
+  const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.35,roughness:.6,flatShading:true},o));
+  const wallB=(x0,x1,z0,z1,y0,y1,o={})=>G.walls.push(Object.assign({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),y0,y1},o));
+  /* hangar: paredes sólidas con la puerta abierta */
+  wallB(-80,-74,56,215,-1,200);wallB(74,80,56,215,-1,200);wallB(-80,80,211,216,-1,200);wallB(-80,-38,54,62,-1,200);wallB(38,80,54,62,-1,200);wallB(-80,80,54,62,62,200);
+  /* las megatorres ahora chocan */
+  for(const o of sc.children){if(!o.isMesh||!o.geometry||!o.geometry.parameters)continue;const p=o.geometry.parameters,r=Math.hypot(o.position.x,o.position.z);if(p.height>60&&p.width>10&&r>100&&r<200)G.blocks.push({x:o.position.x,z:o.position.z,r:p.width*.75,h:p.height});}
+  const clearAround=(x,z,rad)=>{for(const o of sc.children.slice()){const p=o.position;if(!p||o.isLight||o===G.pilot.w.g)continue;if(Math.hypot(p.x-x,p.z-z)<rad&&(o.isMesh||o.isGroup||o.isSprite)){if(o.geometry&&o.geometry.parameters&&o.geometry.parameters.radiusTop===235)continue;sc.remove(o);}}
+    G.blocks=G.blocks.filter(b=>Math.hypot(b.x-x,b.z-z)>=rad);};
+  /* ---- miradores: ventanales al universo ---- */
+  const WA=[Math.PI,Math.PI-.68,Math.PI+.68,1.33,-1.33];
+  WA.forEach((a,i)=>{const R0=231,cx=Math.sin(a)*R0,cz=Math.cos(a)*R0;
+    for(const o of sc.children.slice()){const p=o.position;if(!p||o.isLight)continue;const r=Math.hypot(p.x,p.z);if(r<96||r>229)continue;let d=Math.atan2(p.x,p.z)-a;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<.3&&(p.y>4||o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.height>20))sc.remove(o);}
+    G.blocks=G.blocks.filter(b=>{const r=Math.hypot(b.x,b.z);let d=Math.atan2(b.x,b.z)-a;d=Math.atan2(Math.sin(d),Math.cos(d));return !(r>96&&Math.abs(d)<.3);});
+    const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=a+Math.PI;sc.add(g);
+    const win=new THREE.Mesh(new THREE.PlaneGeometry(96,66),new THREE.MeshBasicMaterial({map:spaceViewTex(i*7+S.lvl*3+1,L),fog:false}));win.position.y=46;g.add(win);
+    const fm=M(new THREE.Color(MC.hull).multiplyScalar(.5).getHex(),{fog:false}),gm=basic(gl,{fog:false});
+    for(const sd of [-1,1]){const b=new THREE.Mesh(new THREE.BoxGeometry(4,72,3),fm);b.position.set(sd*49,46,.6);g.add(b);}
+    for(const yy of [12,80]){const b=new THREE.Mesh(new THREE.BoxGeometry(102,4,3),fm);b.position.set(0,yy,.6);g.add(b);}
+    for(let k=1;k<4;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,66,1.2),fm);b.position.set(-48+k*24,46,.8);g.add(b);}
+    {const b=new THREE.Mesh(new THREE.BoxGeometry(96,1,1.2),fm);b.position.set(0,46,.8);g.add(b);}
+    const lt=new THREE.Mesh(new THREE.BoxGeometry(100,.6,.6),gm);lt.position.set(0,14.4,1.4);g.add(lt);
+    /* balcón con barandal */
+    const deck=new THREE.Mesh(new THREE.BoxGeometry(100,.5,22),M(0x2c3446,{metalness:.6,roughness:.4}));deck.position.set(0,.1,12);g.add(deck);
+    const rl=new THREE.Mesh(new THREE.BoxGeometry(100,.25,.25),gm);rl.position.set(0,2.4,23);g.add(rl);for(let k=0;k<11;k++){const po=new THREE.Mesh(geo('cwPo',()=>new THREE.BoxGeometry(.25,2.4,.25)),fm);po.position.set(-50+k*10,1.2,23);g.add(po);}
+    g.add(msLabel('MIRADOR · '+L.name.toUpperCase(),'#'+new THREE.Color(gl).getHexString(),0,86,1,40));
+    G.wins.push({x:Math.sin(a)*203,z:Math.cos(a)*203,a,cx:Math.sin(a)*228,cz:Math.cos(a)*228});});
+  /* ---- torres habitables con pisos y cuartos ---- */
+  const NF=5,FH=7,HW=13,TN=['TORRE ORIÓN','TORRE ANDRÓMEDA'];const MLC={},ML=(c,o={})=>{delete o.metalness;delete o.roughness;const k=c+JSON.stringify(o);return MLC[k]||(MLC[k]=new THREE.MeshLambertMaterial(Object.assign({color:c},o)));};
+  [[-1.95,0],[1.95,1]].forEach(([a,ti])=>{const tx=Math.sin(a)*100,tz=Math.cos(a)*100;clearAround(tx,tz,22);
+    const T={x:tx,z:tz,NF,FH,HW,floors:[],elev:{x:tx-10,z:tz-10},name:TN[ti]};G.towers.push(T);
+    const shell=ML(new THREE.Color(MC.hull).multiplyScalar(.62).getHex()),inner=ML(0xa9b0c0),slab=ML(0x4a5468);
+    const glass=new THREE.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.12,depthWrite:false});
+    const wt=windowTex(mcHex(gl));const winM=new THREE.MeshLambertMaterial({map:wt,emissiveMap:wt,emissive:0xffffff,emissiveIntensity:.5});
+    const lampM=basic(0xfff2d0),glM=basic(gl);
+    const FUR=[0x6a4a8a,0x3a6a8a,0x8a4a3a,0x3a7a5a,0x8a7a3a,0x5a5a7a];
+    for(let f=0;f<NF;f++){const fg=new THREE.Group();fg.position.set(tx,f*FH,tz);sc.add(fg);T.floors.push(fg);
+      const add=(gm,m,x,y,z)=>{const ms=new THREE.Mesh(gm,m);ms.position.set(x,y,z);fg.add(ms);return ms;};
+      add(new THREE.BoxGeometry(HW*2+1,.5,HW*2+1),slab,0,f?0:.02,0);
+      /* paredes exteriores: por fuera con ventanas, por dentro claras */
+      add(new THREE.BoxGeometry(HW*2+1,FH,.6),winM,0,FH/2,-HW-.3);add(new THREE.BoxGeometry(HW*2,FH-.6,.2),inner,0,FH/2,-HW+.15);
+      for(const sd of [-1,1]){add(new THREE.BoxGeometry(.6,FH,HW*2+1),winM,sd*(HW+.3),FH/2,0);add(new THREE.BoxGeometry(.2,FH-.6,HW*2),inner,sd*(HW-.15),FH/2,0);}
+      /* frente de vidrio (con puerta en planta baja) */
+      if(f===0){for(const sd of [-1,1]){add(new THREE.BoxGeometry(HW-3,FH,.2),glass,sd*(HW+3)/2,FH/2,HW);}add(new THREE.BoxGeometry(6.4,.5,.4),glM,0,FH-.4,HW);
+        add(new THREE.BoxGeometry(.4,FH,.4),glM,-3.2,FH/2,HW);add(new THREE.BoxGeometry(.4,FH,.4),glM,3.2,FH/2,HW);}
+      else add(new THREE.BoxGeometry(HW*2,FH,.2),glass,0,FH/2,HW);
+      add(new THREE.BoxGeometry(HW*2+1,.3,.3),glM,0,.3,HW+.3);
+      /* luces del techo */
+      for(const [lx,lz] of [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]])add(geo('cwLamp',()=>new THREE.BoxGeometry(3,.12,3)),lampM,lx,FH-.35,lz);
+      /* paredes de los cuartos (con puertas) */
+      if(f>0){for(const [z0,z1] of [[-HW,-8],[-5,5],[8,HW]])add(new THREE.BoxGeometry(.3,FH-.6,z1-z0),inner,0,FH/2,(z0+z1)/2);
+        for(const [x0,x1] of [[-HW,-8],[-5,5],[8,HW]])add(new THREE.BoxGeometry(x1-x0,FH-.6,.3),inner,(x0+x1)/2,FH/2,0);
+        for(const [z0,z1] of [[-HW,-8],[-5,5],[8,HW]])wallB(tx-.3,tx+.3,tz+z0,tz+z1,f*FH-.5,(f+1)*FH-.5);
+        for(const [x0,x1] of [[-HW,-8],[-5,5],[8,HW]])wallB(tx+x0,tx+x1,tz-.3,tz+.3,f*FH-.5,(f+1)*FH-.5);
+        /* muebles de cada cuarto */
+        [[-6.5,-6.5],[6.5,-6.5],[-6.5,6.5],[6.5,6.5]].forEach(([rx,rz],q)=>{const kind=(q+f+ti)%4,cm=ML(FUR[(q*3+f+ti)%FUR.length]);if(q===0)return;
+          if(kind===0){add(geo('cwBed',()=>new THREE.BoxGeometry(5,1,7)),cm,rx,.75,rz-1);add(geo('cwPil',()=>new THREE.BoxGeometry(4,.5,1.4)),inner,rx,1.45,rz-3.8);add(geo('cwNs',()=>new THREE.BoxGeometry(1.4,1.4,1.4)),ML(0x5a4030),rx+3.6,.95,rz-4);add(geo('cwLmp',()=>new THREE.SphereGeometry(.45,10,8)),lampM,rx+3.6,2.1,rz-4);}
+          else if(kind===1){add(geo('cwSofa',()=>new THREE.BoxGeometry(6,1.4,2)),cm,rx,.95,rz+3);add(geo('cwSofaB',()=>new THREE.BoxGeometry(6,1.6,.6)),cm,rx,1.9,rz+4);add(geo('cwTbl',()=>new THREE.BoxGeometry(3,.4,2)),ML(0x2a2e38),rx,.9,rz);
+            const tv=add(geo('cwTv',()=>new THREE.BoxGeometry(5,2.8,.2)),basic(gl),rx,3.6,rz-5.6);tv.material=basic(new THREE.Color(gl).lerp(new THREE.Color(0xffffff),.3).getHex());}
+          else if(kind===2){add(geo('cwCnt',()=>new THREE.BoxGeometry(8,1.8,1.6)),inner,rx,1.15,rz-5.4);add(geo('cwFr',()=>new THREE.BoxGeometry(2,4.5,1.6)),ML(0xc8ccd6),rx+5,2.5,rz-5.4);add(geo('cwDt',()=>new THREE.CylinderGeometry(1.8,1.8,.3,16)),ML(0x8a6a4a),rx,1.5,rz+1);add(geo('cwDl',()=>new THREE.CylinderGeometry(.25,.25,1.3,8)),ML(0x2a2e38),rx,.85,rz+1);
+            for(const [cx2,cz2] of [[-2.4,1],[2.4,1],[0,3.4]])add(geo('cwCh',()=>new THREE.BoxGeometry(1.2,1.6,1.2)),cm,rx+cx2,1.05,rz+cz2);}
+          else{add(geo('cwDsk',()=>new THREE.BoxGeometry(5,1.6,2.2)),ML(0x4a3a2a),rx,1.05,rz-4);add(geo('cwMon',()=>new THREE.BoxGeometry(2.4,1.5,.15)),basic(0x7fe0ff),rx,2.8,rz-4.6);add(geo('cwCh',()=>new THREE.BoxGeometry(1.2,1.6,1.2)),cm,rx,1.05,rz-1.8);
+            add(geo('cwPot',()=>new THREE.CylinderGeometry(.7,.55,1.2,10)),ML(0x8a5a3a),rx+4.5,.85,rz+4.5);add(geo('cwLeaf',()=>new THREE.SphereGeometry(1.4,10,8)),ML(0x3a9a4a),rx+4.5,2.6,rz+4.5);}
+          });}
+      else{/* vestíbulo */add(geo('cwRec',()=>new THREE.BoxGeometry(8,1.8,2)),ML(new THREE.Color(gl).multiplyScalar(.5).getHex()),4,1.15,-4);add(geo('cwRecT',()=>new THREE.BoxGeometry(8.4,.2,2.4)),glM,4,2.1,-4);
+        for(const [px,pz] of [[-11,10],[11,10],[11,-11]]){add(geo('cwPot',()=>new THREE.CylinderGeometry(.7,.55,1.2,10)),ML(0x8a5a3a),px,.85,pz);add(geo('cwLeaf',()=>new THREE.SphereGeometry(1.4,10,8)),ML(0x3a9a4a),px,2.6,pz);}
+        add(geo('cwSofa',()=>new THREE.BoxGeometry(6,1.4,2)),ML(0x3a6a8a),-4,.95,6);}
+      /* elevador */
+      add(new THREE.CylinderGeometry(2.4,2.4,FH-.6,20,1,true),new THREE.MeshBasicMaterial({color:gl,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}),-10,FH/2,-10);
+      add(geo('cwEp',()=>new THREE.CylinderGeometry(2.2,2.2,.12,20)),glM,-10,.35,-10);
+      mergeStatic(fg);fg.add(msLabel('PISO '+(f===0?'PB':f),'#'+new THREE.Color(gl).getHexString(),-10,FH-1.4,-7.4,5));}
+    /* techo */
+    const roof=new THREE.Group();roof.position.set(tx,NF*FH,tz);sc.add(roof);T.roof=roof;
+    {const r1=new THREE.Mesh(new THREE.BoxGeometry(HW*2+2,1,HW*2+2),shell);r1.position.y=.5;roof.add(r1);const r2=new THREE.Mesh(new THREE.BoxGeometry(HW,4,HW),winM);r2.position.y=3;roof.add(r2);const an=glowSprite(gl,5,1);an.position.y=7;roof.add(an);
+     roof.add(msLabel(T.name,'#'+new THREE.Color(gl).getHexString(),0,11,0,22));}
+    /* paredes exteriores sólidas */
+    wallB(tx-HW-.7,tx+HW+.7,tz-HW-.7,tz-HW+.3,-1,NF*FH);wallB(tx-HW-.7,tx-HW+.3,tz-HW-.7,tz+HW+.5,-1,NF*FH);wallB(tx+HW-.3,tx+HW+.7,tz-HW-.7,tz+HW+.5,-1,NF*FH);
+    wallB(tx-HW-.7,tx-3.2,tz+HW-.3,tz+HW+.5,-1,FH-.5);wallB(tx+3.2,tx+HW+.7,tz+HW-.3,tz+HW+.5,-1,FH-.5);wallB(tx-HW-.7,tx+HW+.7,tz+HW-.3,tz+HW+.5,FH-.5,NF*FH);
+    wallB(tx-HW-1,tx+HW+1,tz-HW-1,tz+HW+1,-1,NF*FH+2,{drive:true});
+    wallB(tx-12.4,tx-7.6,tz-12.4,tz-7.6,-1,NF*FH,{elev:true});});
+  /* ---- nave de paseo ---- */
+  {const vx=18,vz=44;const pad=new THREE.Mesh(new THREE.CylinderGeometry(4.6,5,.4,24),M(0x3a4458));pad.position.set(vx,.2,vz);sc.add(pad);
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(4.8,.15,6,32).rotateX(Math.PI/2),basic(0xffd23f));ring.position.set(vx,.45,vz);sc.add(ring);
+   const v=new THREE.Group();const shp=buildShip(SHIP&&!S.flyMother?SHIP:SHIPS[0]);shp.scale.setScalar(.8);v.add(shp);const ug=glowSprite(gl,5,.5);ug.position.y=-.8;v.add(ug);v.position.set(vx,1.6,vz);v.rotation.y=Math.PI;sc.add(v);
+   sc.add(msLabel('NAVE DE PASEO','#ffd23f',vx,6,vz,10));G.veh={g:v,home:{x:vx,z:vz},bank:0};}
+  G.px=G.pilot.x;G.pz=G.pilot.z;try{renderer.compile(sc,hgCam);}catch(_){}}
+function citCollide(G,pv,y,drive){const r=drive?2.2:.6;for(const w of G.walls){if(w.drive&&!drive)continue;if(w.elev)continue;if(y<w.y0||y>w.y1)continue;
+    if(pv.x<w.x0-r||pv.x>w.x1+r||pv.z<w.z0-r||pv.z>w.z1+r)continue;const a=(w.x1+r)-pv.x,b=pv.x-(w.x0-r),c=(w.z1+r)-pv.z,d=pv.z-(w.z0-r),m=Math.min(a,b,c,d);
+    if(m===a)pv.x=w.x1+r;else if(m===b)pv.x=w.x0-r;else if(m===c)pv.z=w.z1+r;else pv.z=w.z0-r;}
+  const rr=Math.hypot(pv.x,pv.z),lim=drive?212:205;if(rr>lim){pv.x*=lim/rr;pv.z*=lim/rr;}}
+function citTower(G,pv){for(const T of G.towers)if(Math.abs(pv.x-T.x)<T.HW&&Math.abs(pv.z-T.z)<T.HW)return T;return null;}
+function citMove(G,pv,dt){const y=G.drive?G.alt:(pv.y||0);const dx=pv.x-G.px,dz=pv.z-G.pz,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.5));pv.x=G.px;pv.z=G.pz;
+  for(let i=0;i<n;i++){pv.x+=dx/n;pv.z+=dz/n;citCollide(G,pv,y+.5,G.drive);}
+  if(!G.drive||G.alt<40)for(const b of G.blocks){if(!b.r)continue;if(G.drive&&G.alt>(b.h||40))continue;const ddx=pv.x-b.x,ddz=pv.z-b.z,dd=Math.hypot(ddx,ddz),rr=b.r+(G.drive?2:.6);if(dd<rr&&dd>.001){pv.x=b.x+ddx/dd*rr;pv.z=b.z+ddz/dd*rr;}}
+  G.px=pv.x;G.pz=pv.z;
+  /* pisos: se ocultan los de arriba cuando estás adentro */
+  const T=G.drive?null:citTower(G,pv);for(const t of G.towers){const cur=t===T?Math.round((pv.y||0)/t.FH):99;t.floors.forEach((fg,f)=>fg.visible=f<=cur);t.roof.visible=cur>=99;}
+  G.inTower=T;
+  /* nave de paseo */
+  const V=G.veh;if(V){if(G.drive){const up=keys[' ']||keys.j||keys.r||touchRise,dn=keys.shift||keys.c||touchCrouch;G.alt=clamp(G.alt+((up?1:0)-(dn?1:0))*14*dt,1.6,pv.z>56&&Math.abs(pv.x)<76?54:110);
+      const tb=clamp(angD(pv.face,V.g.rotation.y-Math.PI)*1.2,-.6,.6);V.bank+=(tb-V.bank)*Math.min(1,dt*4);V.g.position.set(pv.x,G.alt+Math.sin(G.t*2)*.15,pv.z);V.g.rotation.y+=angD(pv.face+Math.PI,V.g.rotation.y)*Math.min(1,dt*5);V.g.rotation.z=-V.bank;}
+    else V.g.position.y=1.6+Math.sin(G.t*2)*.15;}}
+function citNear(G,pv){if(G.drive)return 'veh';const T=G.inTower;if(T&&Math.hypot(pv.x-T.elev.x,pv.z-T.elev.z)<3.6)return 'elev';
+  if(G.veh&&Math.hypot(pv.x-G.veh.g.position.x,pv.z-G.veh.g.position.z)<5.5)return 'veh';
+  for(let i=0;i<G.wins.length;i++){const w=G.wins[i];if(Math.hypot(pv.x-w.x,pv.z-w.z)<26)return 'mir'+i;}return null;}
+function citAction(n){const G=CT,pv=G.pilot;
+  if(n==='veh'){if(G.drive){G.drive=false;G.alt=1.6;pv.w.g.visible=true;const V=G.veh;let px=pv.x+3.5,pz=pv.z;pv.x=px;pv.z=pz;G.px=px;G.pz=pz;citCollide(G,pv,.5,false);G.px=pv.x;G.pz=pv.z;V.g.position.set(V.g.position.x,1.6,V.g.position.z);V.g.rotation.z=0;$('touch').classList.remove('drive');$('tHop').textContent=$('tHop').dataset.t0||$('tHop').textContent;$('tCrouch').textContent='AGACHAR';msg('Te bajaste de la nave','#ffd23f',1.4);}
+    else{G.drive=true;G.alt=3;pv.y=0;pv.w.g.visible=false;pv.x=G.veh.g.position.x;pv.z=G.veh.g.position.z;G.px=pv.x;G.pz=pv.z;$('touch').classList.add('drive');{const b=$('tHop');if(!b.dataset.t0)b.dataset.t0=b.textContent;b.textContent='SUBIR';$('tCrouch').textContent='BAJAR';}if(actx&&!S.muted)tone('sawtooth',160,420,.5,.05);
+      msg(isTouch?'Joystick para volar · SUBIR / BAJAR para la altura':'WASD para volar · Espacio sube, Shift baja · E para bajarte','#ffd23f',3.2);say('Nave de paseo lista. Recorre toda la ciudadela.');}
+    G.near=null;cyNearUI();return true;}
+  if(n==='elev'){const T=G.inTower;if(!T)return true;let f=Math.round((pv.y||0)/T.FH)+1;if(f>=T.NF)f=0;pv.y=f*T.FH;if(actx&&!S.muted)tone('sine',300+f*120,500+f*120,.25,.05);msg(T.name+' · '+(f===0?'Planta baja':'Piso '+f),'#7fd4ff',1.6);G.near=null;cyNearUI();return true;}
+  if(n.startsWith('mir')){const w=G.wins[+n.slice(3)];G.lookWin={w,t:6};say('Desde el mirador se ve todo el universo '+LEVELS[S.lvl].de+'.');return true;}
+  return false;}
+function citCam(G,pv,dt){
+  if(G.lookWin){const w=G.lookWin.w;G.lookWin.t-=dt;cyTmp.set(w.x*.82,16,w.z*.82);G.camPos.lerp(cyTmp,Math.min(1,dt*2));G.look.lerp(cyTmp.set(w.cx,40,w.cz),Math.min(1,dt*2.5));
+    if(G.lookWin.t<=0||(keys.w||keys.a||keys.s||keys.d||Math.hypot(joy.x,joy.y)>.2))G.lookWin=null;return true;}
+  if(G.drive){const hi=clamp((G.alt-3)/60,0,1);cyTmp.set(pv.x,G.alt+8+hi*14,pv.z+22+hi*16);G.camPos.lerp(cyTmp,Math.min(1,dt*3));G.look.lerp(cyTmp.set(pv.x,G.alt-hi*6,pv.z-12),Math.min(1,dt*4));return true;}
+  if(G.inTower){const y=pv.y||0;cyTmp.set(pv.x,y+5.2,pv.z+10);G.camPos.lerp(cyTmp,Math.min(1,dt*5));G.look.lerp(cyTmp.set(pv.x,y+1.6,pv.z-6),Math.min(1,dt*6));return true;}
+  return false;}
+function exitCitadel(){if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;$('touch').classList.remove('drive');if($('tHop').dataset.t0)$('tHop').textContent=$('tHop').dataset.t0;$('tCrouch').textContent='AGACHAR';touchRise=false;
+  {const c=S.citadel;if(c){const sd=Math.random()<.5?-1:1;c.o.position.set(sd*620,-40,260);c.o.rotation.y=sd>0?Math.PI/2+.5:-Math.PI/2-.5;c.told=true;c.dist=c.o.position.length();}}
   $('hud').hidden=false;$('touch').hidden=!isTouch;ship.visible=true;ship.up.set(0,1,0);ship.scale.setScalar(SHIPSC);ship.rotation.set(0,0,0);ship.position.set(0,0,0);P.x=0;P.y=1;P.vx=P.vy=0;
   S.camBlend=60;S.inv=2;S.state='play';fadeFlash();musicMuffle(false);msg('Despegando de la ciudadela','var(--accent)',2);updHud();}
 function spawnMother(near){const b=buildMother();const sd=S.land?-S.land.side:(Math.random()<.5?-1:1);if(near){b.g.position.set(-62,10,-55);}else{b.g.position.copy(farDir(sd,1080));b.g.rotation.y=sd>0?Math.PI:0;}scene.add(b.g);
@@ -2106,7 +2247,8 @@ function updateDock(dt){const D=S.dock;if(!D||!S.mother)return;D.t+=dt;const t=D
   if(t>=3.2){camDes.copy(D.camR);lookDes.copy(D.mouth);}else{camDes.copy(pos).addScaledVector(dir,-11).add(tmpV.set(0,4.5,0));lookDes.copy(pos).addScaledVector(dir,6);}}
 $('dockBtn').addEventListener('click',startDock);$('atAct').addEventListener('click',()=>{if(AT&&AT.near)atLand(AT.near);});$('atExit').addEventListener('click',()=>{if(AT&&S.state==='atmo'&&!AT.landing)atToSpace();});$('podBtn').addEventListener('click',startPod);$('gbLand').addEventListener('click',gbDescend);$('galBtn').addEventListener('click',()=>{if(S.galOpen)closeGalMap();else openGalMap();});$('galClose').addEventListener('click',closeGalMap);
 $('galList').addEventListener('click',e=>{const b=e.target.closest('.gl');if(b)galJump(b.dataset.l);});$('galBack').addEventListener('click',e=>galJump($('galBack').dataset.l));
-$('tTurn').addEventListener('pointerdown',e=>{e.preventDefault();startUturn();});$('tTurnL').addEventListener('pointerdown',e=>{e.preventDefault();startTurn(Math.PI/2,-1,'roll');});$('tTurnR').addEventListener('pointerdown',e=>{e.preventDefault();startTurn(Math.PI/2,1,'roll');});for(const [id,t] of [['tPunch','punch'],['tKick','kick'],['tHop','jump']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();dollAction(t);});
+$('tTurn').addEventListener('pointerdown',e=>{e.preventDefault();startUturn();});$('tTurnL').addEventListener('pointerdown',e=>{e.preventDefault();startTurn(Math.PI/2,-1,'roll');});$('tTurnR').addEventListener('pointerdown',e=>{e.preventDefault();startTurn(Math.PI/2,1,'roll');});for(const [id,t] of [['tPunch','punch'],['tKick','kick'],['tHop','jump']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(t==='jump'&&CT&&CT.drive){touchRise=true;return;}dollAction(t);});
+for(const ev of ['pointerup','pointercancel','pointerleave'])$('tHop').addEventListener(ev,()=>{touchRise=false;});
 {const tc=$('tCrouch');tc.addEventListener('pointerdown',e=>{e.preventDefault();touchCrouch=true;});for(const ev of ['pointerup','pointercancel','pointerleave'])tc.addEventListener(ev,()=>{touchCrouch=false;});}$('gbExit').addEventListener('click',()=>{if(S.state==='globe')leaveGlobe(true);});
 $('gbList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!GB)return;GB.autoTo=+b.dataset.c;msg('Rumbo a '+CONTS[GB.autoTo].n,'#7fd4ff',1.6);});$('exAct').addEventListener('click',()=>exAction());$('exJump').addEventListener('pointerdown',e=>{e.preventDefault();exJump();});$('viewBtn').addEventListener('click',toggleView);$('viewBig').addEventListener('click',toggleView);$('tView').addEventListener('pointerdown',e=>{e.preventDefault();toggleView();});$('msHelm').addEventListener('click',takeHelm);
 
@@ -2886,7 +3028,10 @@ function exitCity(){if(!CT)return;if(CT.fromCitadel){exitCitadel();return;}if(CT
   if(HG){HG.pilot.x=-14;HG.pilot.z=DOORZ;HG.pilot.face=Math.PI/2;HG.near=null;HG.mode='walk';hgNearUI();}}
 function cyNearUI(){const n=CT.near,card=$('cyCard'),act=$('cyAct');if(!n||CT.mode!=='walk'){card.hidden=true;act.hidden=true;return;}card.hidden=false;act.hidden=false;
   const set=(a,b,c,d)=>{$('cyName').textContent=a;$('cyCls').textContent=b;$('cyDesc').textContent=c;act.textContent=d;};const H=LEVELS[S.lvl].home;
-  if(n==='port'&&CT.fromCitadel)set('Hangar de nodrizas','Tu nave nodriza','Sube a tu nave nodriza y despega de la ciudadela.','Despegar');
+  if(n==='veh')set('Nave de paseo',CT.drive?'Volando':'Vehículo de la ciudadela',CT.drive?'Vuela por toda la ciudad. Sube y baja para ver los edificios desde arriba.':'Una nave chiquita para recorrer toda la ciudadela por dentro.',CT.drive?'Bajarme':'Subirme');
+  else if(n==='elev'){const T=CT.inTower,f=Math.round((CT.pilot.y||0)/T.FH);set('Elevador',T.name+' · '+(f===0?'Planta baja':'Piso '+f),'Sube piso por piso para ver los cuartos. Desde el último piso regresa a la planta baja.',f+1>=T.NF?'Bajar a planta baja':'Subir al piso '+(f+1));}
+  else if(n&&n.startsWith('mir'))set('Mirador','Ventanal al universo','Desde aquí se ven los planetas y las estrellas de '+LEVELS[S.lvl].name+'.','Mirar el universo');
+  else if(n==='port'&&CT.fromCitadel)set('Hangar de nodrizas','Tu nave nodriza','Sube a tu nave nodriza y despega de la ciudadela.','Despegar');
   else if(n==='port')set('Puerto espacial','Volver al hangar','Regresa al hangar para cambiar de nave o despegar.','Volver al hangar');
   else if(n==='shop')set('Tienda','Mercado','Compra reparaciones, combustible, misiles y potencia con tus cristales.','Abrir la tienda');
   else if(n==='hunt')set('Caza de cristales','Juego · 60 segundos','Aparecen 12 cristales por la ciudad. Recoge todos los que puedas antes de que se acabe el tiempo.','Jugar');
@@ -2894,13 +3039,14 @@ function cyNearUI(){const n=CT.near,card=$('cyCard'),act=$('cyAct');if(!n||CT.mo
   else if(n==='valle')set('Valle Royo','Portal · La Esfera de los Portales','Cruza siete mundos, reúne esferas y enfrenta guardianes con tu héroe. Cuando salgas, regresas aquí.','Cruzar el portal');
   else if(n==='gal')set('Galería de tiro','Juego · 30 segundos','Toca los blancos que aparecen en el tablero. Cada 2 aciertos ganas 1 cristal.','Jugar');
   else if(n[0]==='p'){const pp=CT.people[+n.slice(1)];set(pp.w.g.scale.x>1.1?'Habitante gigante':'Habitante','Ciudadano de '+H.planet,'Habla con él para escuchar lo que tiene que decir.','Hablar');}}
-function cityAction(){if(!CT||CT.mode!=='walk')return;const n=CT.near;if(!n)return;const H=LEVELS[S.lvl].home;
+function cityAction(){if(!CT||CT.mode!=='walk')return;const n=CT.near;if(!n)return;const H=LEVELS[S.lvl].home;if(CT.fromCitadel&&citAction(n))return;
   if(n==='race'){startRaceGame();return;}if(n==='valle'){startRaceGame('valle');return;}
   if(n==='port')exitCity();else if(n==='shop')openShop();else if(n==='hunt')startHunt();else if(n==='gal')startGal();
   else if(n[0]==='p'){const pp=CT.people[+n.slice(1)];pp.stop=4;say(CITY_LINES[pp.line],H.pitch,H.rate,null,H.race,'h'+S.lvl);}}
 function cityKey(k,e){if(!CT)return;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(!$('cyShop').hidden){if(k==='escape')$('cyShop').hidden=true;return;}
   if(CT.mode==='gal'){if(k===' '||k==='enter')galShootCenter();return;}
+  if(CT.drive&&(k===' '||k==='j'||k==='r'))return;
   if(k==='e'||k==='enter'||k===' ')cityAction();}
 /* tienda */
 const SHOP=[{n:'Reparación total',d:'Casco y escudo al máximo',c:4,ok:()=>S.hull<S.hullMax||S.shield<S.shieldMax,f:()=>{S.hull=S.hullMax;S.shield=S.shieldMax;}},
@@ -2955,15 +3101,17 @@ function cityUpdate(dt){const G=CT;G.t+=dt;const t=G.t,pv=G.pilot;
     if(g.t<=0)endGal();}
   /* caminar */
   if(G.mode!=='gal'&&$('cyShop').hidden){let ix=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0)+joy.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m;}
-    const moving=m>.08;if(moving){pv.x+=ix*12*dt;pv.z+=iz*12*dt;pv.face=Math.atan2(ix,iz);pv.ph+=dt*13;}
-    if(G.fromCitadel&&pv.z>44){pv.x=Math.max(-70,Math.min(70,pv.x));pv.z=Math.min(pv.z,200);if(pv.z<62&&pv.z>54&&Math.abs(pv.x)>38)pv.z=pv.z>58?62:54;}else{const d0=Math.hypot(pv.x,pv.z);if(d0>62){pv.x*=62/d0;pv.z*=62/d0;}pv.z=Math.min(pv.z,50);}
-    for(const b of G.blocks){if(!b.r)continue;const dx=pv.x-b.x,dz=pv.z-b.z,dd=Math.hypot(dx,dz);if(dd<b.r+.6&&dd>.001){pv.x=b.x+dx/dd*(b.r+.6);pv.z=b.z+dz/dd*(b.r+.6);}}
-    const w=pv.w;w.g.position.set(pv.x,0,pv.z);w.g.rotation.y+=angD(pv.face,w.g.rotation.y)*Math.min(1,dt*10);animWalk(w,pv.ph,moving?1:0);
-    if(G.mode==='walk'&&G.near!=='__res'){let near=null;if(G.fromCitadel?Math.hypot(pv.x-G.myPad.x,pv.z-G.myPad.z)<22:(pv.z>45&&Math.abs(pv.x)<5))near='port';else if(Math.hypot(pv.x-G.st.shop.x,pv.z-G.st.shop.z)<6.5)near='shop';else if(Math.hypot(pv.x-G.st.hunt.x,pv.z-G.st.hunt.z)<7)near='hunt';else if(Math.hypot(pv.x-G.st.gal.x,pv.z-G.st.gal.z)<8.6)near='gal';else if(G.st.race&&Math.hypot(pv.x-G.st.race.x,pv.z-G.st.race.z)<9)near='race';else if(G.st.valle&&Math.hypot(pv.x-G.st.valle.x,pv.z-G.st.valle.z)<9)near='valle';
+    const moving=m>.08;if(moving){const wsp=G.drive?40:G.fromCitadel?14:12;pv.x+=ix*wsp*dt;pv.z+=iz*wsp*dt;pv.face=Math.atan2(ix,iz);pv.ph+=dt*13;}
+    if(G.fromCitadel){citMove(G,pv,dt);}else{const d0=Math.hypot(pv.x,pv.z);if(d0>62){pv.x*=62/d0;pv.z*=62/d0;}pv.z=Math.min(pv.z,50);}
+    if(!G.fromCitadel)for(const b of G.blocks){if(!b.r)continue;const dx=pv.x-b.x,dz=pv.z-b.z,dd=Math.hypot(dx,dz);if(dd<b.r+.6&&dd>.001){pv.x=b.x+dx/dd*(b.r+.6);pv.z=b.z+dz/dd*(b.r+.6);}}
+    const w=pv.w;w.g.position.set(pv.x,pv.y||0,pv.z);w.g.rotation.y+=angD(pv.face,w.g.rotation.y)*Math.min(1,dt*10);animWalk(w,pv.ph,moving?1:0);
+    if(G.mode==='walk'&&G.near!=='__res'){let near=null;if(G.fromCitadel&&(G.drive||G.inTower||G.lookWin)){near=citNear(G,pv);}else if(G.fromCitadel?Math.hypot(pv.x-G.myPad.x,pv.z-G.myPad.z)<22:(pv.z>45&&Math.abs(pv.x)<5))near='port';else if(Math.hypot(pv.x-G.st.shop.x,pv.z-G.st.shop.z)<6.5)near='shop';else if(Math.hypot(pv.x-G.st.hunt.x,pv.z-G.st.hunt.z)<7)near='hunt';else if(Math.hypot(pv.x-G.st.gal.x,pv.z-G.st.gal.z)<8.6)near='gal';else if(G.st.race&&Math.hypot(pv.x-G.st.race.x,pv.z-G.st.race.z)<9)near='race';else if(G.st.valle&&Math.hypot(pv.x-G.st.valle.x,pv.z-G.st.valle.z)<9)near='valle';
+      else if(G.fromCitadel&&(near=citNear(G,pv))){}
       else{let bd=3.6;G.people.forEach((pp,i)=>{const d=Math.hypot(pp.x-pv.x,pp.z-pv.z);if(d<bd){bd=d;near='p'+i;}});}
       if(near!==G.near){G.near=near;cyNearUI();}}}
   /* cámara */
   if(G.mode==='gal'){const b=G.st.gal.board;cyTmp.set(b.x-15,4.6,b.z);G.camPos.lerp(cyTmp,Math.min(1,dt*3));G.look.lerp(cyTmp.set(b.x,4.6,b.z),Math.min(1,dt*4));pv.w.g.position.set(b.x-12.5,0,b.z+1.5);pv.w.g.rotation.y=Math.PI/2;pv.w.armR.rotation.x=-1.5;}
+  else if(G.fromCitadel&&citCam(G,pv,dt)){}
   else{const hz=G.fromCitadel?Math.max(0,Math.min(1,(pv.z-40)/30)):0;cyTmp.set(pv.x*.85,8+hz*9,pv.z+13+hz*13);G.camPos.lerp(cyTmp,Math.min(1,dt*4));G.look.lerp(cyTmp.set(pv.x,2+hz*7,pv.z-6-hz*8),Math.min(1,dt*5));}
   G.sparks.update(dt);hgCam.position.copy(G.camPos);hgCam.lookAt(G.look);}
 
