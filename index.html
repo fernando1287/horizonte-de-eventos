@@ -306,8 +306,10 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
   #touch #tScope .t{display:none}
   #msg{top:calc(env(safe-area-inset-top,0px) + 150px)!important;font-size:clamp(14px,2.2vw,19px)!important;padding-left:max(240px,env(safe-area-inset-left,0px))!important;padding-right:max(240px,env(safe-area-inset-right,0px))!important}
   #rearWarn{bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 124px);padding:4px 12px}#rearWarn b{font-size:12px}#rearWarn span{font-size:10px}
-  #misHud{top:calc(env(safe-area-inset-top,0px) + 110px)!important;font-size:11px;padding:3px 8px}
-  #enemyComm{left:max(8px,env(safe-area-inset-left,0px))!important;transform:none!important;width:min(360px,46vw)!important;top:calc(env(safe-area-inset-top,0px) + 4px)!important}
+  #hud .bars{position:fixed;left:max(8px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 100px);width:118px;grid-template-columns:1fr;gap:3px;z-index:3}
+  #hud .bar{gap:1px}#hud .barhead .lbl{font-size:8px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud .barhead .num{font-size:9px}#hud .bars .track{height:4px}
+  #misHud{left:calc(max(8px,env(safe-area-inset-left,0px)) + 130px)!important;transform:none!important;text-align:left!important;max-width:calc(100vw - 520px)!important;top:calc(env(safe-area-inset-top,0px) + 58px)!important;font-size:11px;padding:3px 8px}
+  #enemyComm{left:auto!important;right:max(8px,env(safe-area-inset-right,0px))!important;transform:none!important;width:min(340px,40vw)!important;top:calc(env(safe-area-inset-top,0px) + 52px)!important}
 }
 @media (orientation:portrait){#msg{top:calc(env(safe-area-inset-top,0px) + 190px)!important;font-size:clamp(16px,4.6vw,26px)!important}}
 /* ---------- telescopio de la nave nodriza ---------- */
