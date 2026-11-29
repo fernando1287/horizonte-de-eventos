@@ -1990,7 +1990,7 @@ function citadelUpdate(dt,spd,playing){if(S.state==='play'&&!S.citadel&&!S.bh){S
   for(const e of c.o.userData.esc){const a=e.ph+t*e.sp;e.o.position.set(Math.cos(a)*e.r,e.h+Math.sin(t*.6+e.ph)*6,Math.sin(a)*e.r*1.4);e.o.rotation.y=-a+(e.sp>0?0:Math.PI);}
   c.o.traverse(o=>{if(o.userData.spin)o.rotation.y+=dt*.15;});
   if(playing){c.o.position.z+=spd*.9*dt;keepOut(c.o,520);}c.dist=c.o.position.length();
-  if(playing&&(c.dist>4200||c.o.position.z>1400)){removeCitadel();S.citCool=S.flyMother?8:80;return;}
+  if(playing&&c.dist>3200){c.o.position.multiplyScalar(3200/c.dist);c.dist=3200;}
   if(S.state==='play'&&c.dist<1100&&!S.flyMother&&!c.told){c.told=true;msg('Solo las naves nodrizas pueden aterrizar en la '+c.mc.name,'var(--warn)',3);say('Solo las naves nodrizas pueden aterrizar en la ciudadela. Sube a tu nave nodriza.');}}
 function startCitDock(){const c=S.citadel;if(!c||S.state!=='play'||S.paused||!S.flyMother)return;S.state='dock';firing=false;beam.visible=false;setDockUI(false);setLandUI(null);
   for(const e of enemies)e.alive=false;for(const r of rocks)r.alive=false;for(const m of mines)m.alive=false;for(const b of ebul)b.alive=false;
@@ -3959,6 +3959,7 @@ function drawNav(){const W=navC.clientWidth||innerWidth,H=navC.clientHeight||inn
   const items=[];if(S.bh)items.push([S.bh.o.position,'#ffb070','Agujero negro',1]);
   if(S.land&&!S.landedHere)items.push([S.land.o.position,'#5dffa8',LEVELS[S.lvl].home.planet,1]);
   if(S.mother)items.push([S.mother.o.position,'#6fb8ff','Nave nodriza',1]);
+  if(S.citadel)items.push([S.citadel.o.position,'#7fd4ff',S.citadel.mc.name,1]);
   if(S.site)items.push([S.site.o.position,'#c58bff',EXPLORE[S.lvl].n,1]);
   if(S.rival)items.push([S.rival.o.position,'#ff4d6d','Enemigo · '+S.rival.mc.name,1]);
   {const rp=routeTarget();if(rp){const it=items.find(i=>i[0]===rp);if(it){it[1]='#ffd23f';it[2]='RUMBO · '+it[2];}}}
