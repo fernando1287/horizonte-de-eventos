@@ -268,6 +268,21 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
 #rearWarn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px;border-radius:12px;border:1px solid #ff4d6d;background:rgba(40,4,12,.78);color:#ffd0d8;pointer-events:none;animation:rearBlink .6s steps(2) infinite;text-align:center}
 #cyArr{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,22,.72);color:var(--ink);white-space:nowrap}
 #cyArr b{font:700 14px var(--f-disp);letter-spacing:.06em}
+#misHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);z-index:5;pointer-events:none;text-align:center;width:max-content;max-width:min(560px,calc(100vw - 32px));font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:#ffd0d8;background:rgba(40,6,14,.62);border:1px solid rgba(255,80,110,.55);border-radius:8px;padding:4px 8px;text-wrap:balance}
+@media (max-width:640px){#misHud{top:calc(env(safe-area-inset-top,0px) + 138px);font-size:11px}}
+#misHud.lock{color:#ffe7a8;background:rgba(40,30,6,.62);border-color:rgba(255,210,63,.55)}
+#enemyComm.friend{background:rgba(4,18,30,.88);border-color:#4fc8ff;box-shadow:0 0 22px rgba(80,180,255,.35)}
+#enemyComm.friend .lbl{color:#7fd4ff}
+#capPanel{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.72);padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#capPanel .cp{width:min(560px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,#0c1426,#070b16);border:1px solid #2a4a7a;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 40px rgba(60,140,255,.25)}
+#capPanel .cpTop{display:flex;gap:14px;align-items:center}#capPanel .cpTop img{width:84px;height:84px;border-radius:14px;object-fit:cover;border:2px solid #4fc8ff}
+#capPanel .cpTop h2{margin:2px 0 0;font-size:clamp(20px,4.6vw,26px)}#capPanel .eyebrow{color:#7fd4ff}
+#capPanel .cpSay{font-size:15px;line-height:1.5;color:#dfe8ff;background:rgba(80,140,255,.08);border-left:3px solid #4fc8ff;border-radius:8px;padding:10px 12px}
+#capPanel .cpMis{border:1px solid rgba(255,80,110,.45);background:rgba(60,8,20,.35);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+#capPanel .cpMis b{font:700 17px var(--f-disp);color:#ffb0c0}#capPanel .cpMis span{font-size:13px;color:#d8c8d0;line-height:1.45}
+#capPanel .cpTags{display:flex;flex-wrap:wrap;gap:6px}#capPanel .cpTags em{font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+#capPanel .cpTags em.ok{color:#8dffc0;border-color:rgba(93,255,168,.4)}#capPanel .cpTags em.no{color:#ffe7a8;border-color:rgba(255,210,63,.45)}
+#capPanel .btns{display:flex;gap:8px;flex-wrap:wrap}#capPanel .btns .btn{flex:1 1 160px}
 #rearWarn b{font:700 15px var(--f-disp);letter-spacing:.1em;color:#ff4d6d}#rearWarn span{font-size:11px}
 @keyframes rearBlink{50%{border-color:transparent}}
 #galMap .galList{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;max-height:52vh;overflow:auto;margin:10px 0}
@@ -438,6 +453,7 @@ body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:
     <div class="gal">
       <span class="lbl">Galaxia <b id="lvlnum">01</b>/15 · <span id="galcat">Nuestra galaxia</span></span>
       <span id="galname">Vía Láctea</span>
+      <span id="misHud" hidden></span>
     </div>
     <div class="right">
       <div class="ibtns">
@@ -487,6 +503,14 @@ body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:
   </div>
 </div>
 
+<div id="capPanel" hidden role="dialog" aria-label="Capitán">
+  <div class="cp">
+    <div class="cpTop"><img id="cpImg" alt=""><div><div class="eyebrow" id="cpEye"></div><h2 id="cpName"></h2></div></div>
+    <div class="cpSay" id="cpSay"></div>
+    <div class="cpMis" id="cpMis"><b id="cpMT"></b><span id="cpMD"></span><div class="cpTags" id="cpTags"></div></div>
+    <div class="btns"><button class="btn ghost" id="cpNo">Ahora no</button><button class="btn" id="cpOk">Aceptar misión</button></div>
+  </div>
+</div>
 <div id="cyArr" hidden><b>Aterrizando en el hangar de nodrizas</b><button class="btn ghost sm" id="cyArrSkip">Saltar ▸</button></div>
 <div id="rearWarn" hidden role="status"><b>⚠ ENEMIGO ATRÁS</b><span>Pulsa R, el botón 180° o dos veces abajo para la pirueta</span></div>
 <div id="pilotBadge" hidden><img id="pbImg" alt=""><div><span class="lbl">Piloto</span><b id="pbName"></b><span id="pbFac"></span></div></div>
@@ -1218,14 +1242,16 @@ const S={state:'menu',lvl:0,score:0,hull:100,hullMax:100,shield:0,shieldMax:0,la
 const P={x:0,y:0,vx:0,vy:0};
 let clouds=[];
 let vortices=[],shots=[],missiles=[],bombs=[],ebul=[],enemies=[],rocks=[],mines=[],pickups=[],planets=[],bigstars=[],flashes=[],shocks=[],bolts=[];
-let maxReached=0,savedShip=0,savedMis=0,savedPilot=0,savedPilotU=0,savedCry=0;try{savedPilotU=parseInt(localStorage.getItem('hde_pilot_u')||'0',10)||0;}catch(_){}
+let maxReached=0,savedShip=0,savedMis=0,savedPilot=0,savedPilotU=0,savedCry=0;
+let capState={done:{},n:{},act:null,grand:0};
+function normCap(c,mx){if(!c||typeof c!=='object')return {done:{},n:{},act:null,grand:mx|0};return {done:c.done||{},n:c.n||{},act:c.act||null,grand:c.grand|0};}try{savedPilotU=parseInt(localStorage.getItem('hde_pilot_u')||'0',10)||0;}catch(_){}
 function selIdx(){return FACTION==='umbra'?savedPilotU:savedPilot;}
 /* cada piloto tiene su propio progreso: galaxias, naves, misiles, cristales y exploraciones */
 let profKey=null;
 function pKey(f,i){return 'hde_prof_'+f+'_'+i;}
 function readProf(f,i){try{const j=JSON.parse(localStorage.getItem(pKey(f,i))||'null');if(j)return j;}catch(_){}return null;}
-function saveProf(){if(!profKey)return;try{localStorage.setItem(profKey,JSON.stringify({max:maxReached,ship:savedShip,mis:savedMis,cry:savedCry,sites:typeof siteCount!=='undefined'?siteCount:[]}));}catch(_){}}
-function loadProf(f,i){profKey=pKey(f,i);applyFacShips();if(ship)setPlayerShip(S.shipIdx||0);const j=readProf(f,i)||{max:0,ship:0,mis:0,cry:0,sites:[]};maxReached=Math.min(14,j.max|0);savedShip=j.ship|0;savedMis=j.mis|0;savedCry=j.cry|0;siteCount=Array.isArray(j.sites)?j.sites:[];
+function saveProf(){if(!profKey)return;try{localStorage.setItem(profKey,JSON.stringify({max:maxReached,ship:savedShip,mis:savedMis,cry:savedCry,sites:typeof siteCount!=='undefined'?siteCount:[],cap:capState}));}catch(_){}}
+function loadProf(f,i){profKey=pKey(f,i);applyFacShips();if(ship)setPlayerShip(S.shipIdx||0);const j=readProf(f,i)||{max:0,ship:0,mis:0,cry:0,sites:[]};maxReached=Math.min(14,j.max|0);savedShip=j.ship|0;savedMis=j.mis|0;savedCry=j.cry|0;siteCount=Array.isArray(j.sites)?j.sites:[];capState=normCap(j.cap,maxReached);
   try{localStorage.setItem('hde_max',String(maxReached));localStorage.setItem('hde_ship',String(savedShip));localStorage.setItem('hde_mis',String(savedMis));localStorage.setItem('hde_cry',String(savedCry));localStorage.setItem('hde_sites',JSON.stringify(siteCount));}catch(_){}
   saveProf();}
 try{maxReached=Math.min(14,parseInt(localStorage.getItem('hde_max')||'0',10)||0);savedCry=parseInt(localStorage.getItem('hde_cry')||'0',10)||0;savedPilot=parseInt(localStorage.getItem('hde_pilot')||'0',10)||0;savedShip=parseInt(localStorage.getItem('hde_ship')||'0',10)||0;savedMis=parseInt(localStorage.getItem('hde_mis')||'0',10)||0;}catch(e){}
@@ -1418,7 +1444,7 @@ function updHud(){const L=LEVELS[S.lvl];
 function rm(o){scene.remove(o.o);if(o.mat&&o.mat.dispose)o.mat.dispose();if(o.o.isSprite&&!o.o.userData.shared)o.o.material.dispose();if(o.geo)o.geo.dispose();}
 function clearList(list){for(const o of list)rm(o);return [];}
 function removeLand(){if(!S.land)return;scene.remove(S.land.o);if(S.land.m.material.map)S.land.m.material.map.dispose();S.land.m.material.dispose();S.land.label.material.map.dispose();S.land=null;S.landCool=14;S.autoBrake=false;setLandUI(null);$('orbitHud').hidden=true;}
-function clearWorld(){removeCitadel();S.citCool=S.flyMother?6:25;if(S.rival){scene.remove(S.rival.o);disposeScene(S.rival.o);S.rival=null;}S.rivalCool=45;if(S.site){disposeScene(S.site.o);scene.remove(S.site.o);S.site=null;}S.siteCool=14;setPodUI(false);shots=clearList(shots);missiles=clearList(missiles);bombs=clearList(bombs);ebul=clearList(ebul);enemies=clearList(enemies);rocks=clearList(rocks);mines=clearList(mines);pickups=clearList(pickups);flashes=clearList(flashes);shocks=clearList(shocks);bolts=clearList(bolts);
+function clearWorld(){removeCitadel();removeMis();S.misSpawnT=(S.time||0)+4;S.citCool=S.flyMother?6:25;if(S.rival){scene.remove(S.rival.o);disposeScene(S.rival.o);S.rival=null;}S.rivalCool=45;if(S.site){disposeScene(S.site.o);scene.remove(S.site.o);S.site=null;}S.siteCool=14;setPodUI(false);shots=clearList(shots);missiles=clearList(missiles);bombs=clearList(bombs);ebul=clearList(ebul);enemies=clearList(enemies);rocks=clearList(rocks);mines=clearList(mines);pickups=clearList(pickups);flashes=clearList(flashes);shocks=clearList(shocks);bolts=clearList(bolts);
   if(S.boss){scene.remove(S.boss.o);S.boss=null;}if(S.bh){scene.remove(S.bh.o);S.bh=null;}removeLand();removeMother();vortices=[];S.dock=null;S.chill=S.poison=S.ink=0;S.orbit=null;S.landPath=null;beam.visible=false;sparks.clear();puffs.clear();}
 function setupLevel(i){const L=LEVELS[i];if(S.lvl!=null&&S.lvl!==i&&S.state!=='menu')S.prevLvl=S.lvl;S.lvl=i;clearWorld();
   planets=clearList(planets);for(const b of bigstars){scene.remove(b.core);b.core.material.dispose();}bigstars=clearList(bigstars);
@@ -1627,13 +1653,14 @@ function explosion(x,y,z,scale,col){const n=(26*scale)|0,dr=LEVELS[S.lvl].speed*
   for(let i=0;i<n;i++){const v=new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1)).normalize().multiplyScalar(R(8,30)*scale);sparks.emit(x,y,z,v.x,v.y,v.z,R(.4,1.1),Math.random()<.5?col:COL.hot,dr);}
   for(let i=0;i<(6*scale|0)+3;i++){const v=new THREE.Vector3(R(-1,1),R(-1,1),R(-1,1)).multiplyScalar(R(2,8)*scale);puffs.emit(x,y,z,v.x,v.y,v.z,R(.4,.8),i%2?COL.fire:col,dr);}
   const f=glowSprite(0xfff0d0,2*scale,1);f.position.set(x,y,z);scene.add(f);flashes.push({o:f,t:0,max:.35,s0:2*scale,s1:12*scale});}
-function targets(){const a=[];for(const e of enemies)if(e.alive)a.push(e);for(const r of rocks)if(r.alive&&r.inLane)a.push(r);for(const m of mines)if(m.alive)a.push(m);if(S.boss&&S.boss.alive&&S.boss.entered)a.push(S.boss);if(S.rival&&S.rival.alive&&S.rival.dist<420)a.push(S.rival);return a;}
+function targets(){const a=[];for(const e of enemies)if(e.alive)a.push(e);for(const r of rocks)if(r.alive&&r.inLane)a.push(r);for(const m of mines)if(m.alive)a.push(m);if(S.boss&&S.boss.alive&&S.boss.entered)a.push(S.boss);if(S.rival&&S.rival.alive&&S.rival.dist<420)a.push(S.rival);if(S.misObj)for(const c of S.misObj.cores)if(c.alive&&c.dist<330)a.push(c);return a;}
 const ptsMul=()=>1+Math.max(0,S.thr-1)*.6;
 function damage(t,dmg){if(!t.alive)return;t.hp-=dmg;
   if(t.kind==='enemy'){t.flash=.08;if(t.hp<=0)killEnemy(t);}
   else if(t.kind==='rock'){if(t.hp<=0){t.alive=false;const p=t.o.position;explosion(p.x,p.y,p.z,Math.min(2.5,t.r*.7),t.meteor?COL.fire:COL.rock);S.score+=(t.meteor?60:25)*ptsMul();sfx('small');if(Math.random()<.04)spawnPickup(p.x,p.y,p.z,pick(['ammo','repair']));}}
   else if(t.kind==='mine'){t.alive=false;const p=t.o.position;explosion(p.x,p.y,p.z,1.8,COL.red);S.score+=80*ptsMul();sfx('small');}
   else if(t.kind==='boss'){t.flash=.06;if(t.hp<=0)killBoss();}
+  else if(t.kind==='core'){t.flash=.12;if(t.hp<=0)coreKill(t);}
   else if(t.kind==='rival'){t.flash=.06;if(Math.random()<.3){const p=t.o.position;sparks.emit(p.x*(1-40/Math.max(t.dist,41)),p.y,p.z*(1-40/Math.max(t.dist,41)),R(-6,6),R(-6,6),R(-6,6),.5,C(0xffd080));}if(t.hp<=0)killRival();}}
 const EC_TXT=['Esta galaxia ya es nuestra. Ríndete, piloto.','Mi flota te hará polvo de estrellas.','Ninguna nave escapa de mí.','Has entrado en territorio enemigo. Prepárate.','Tu facción caerá esta noche.'];
 let ecT=0;function enemyComm(W,txt,sec){$('ecImg').src=W.img;$('ecName').textContent='Comandante '+W.name;$('ecFac').textContent='Transmisión · '+(FACTION==='umbra'?'Alianza Estelar':'Dimensión Draco');$('ecTxt').textContent=txt;$('enemyComm').hidden=false;ecT=sec||6;}
@@ -1686,7 +1713,7 @@ function rivalUpdate(dt,spd,playing){if(ecT>0){ecT-=dt;if(ecT<=0||S.state!=='pla
   const show=rv.dist<520&&!(S.boss&&S.boss.alive)&&S.state==='play';if(show){$('bossbar').hidden=false;$('bossname').textContent=rv.mc.name+' · Cmdte. '+rv.cmd.name;if(!rv.told){rv.told=true;enemyComm(rv.cmd,'¡Fuego a discreción! Destruyan a ese piloto.',5);}$('bossnum').textContent=Math.ceil(rv.hp);$('bossfill').style.transform='scaleX('+Math.max(0,rv.hp/rv.max)+')';}
   else if(!(S.boss&&S.boss.alive))$('bossbar').hidden=true;
   if(rv.flash>0){rv.flash-=dt;}}
-function killEnemy(e){e.alive=false;const p=e.o.position,T=ETYPES[e.type];explosion(p.x,p.y,p.z,e.type==='tank'?2.4:1.4,new THREE.Color(LEVELS[S.lvl].glow));sfx('boom');S.score+=T.score*ptsMul();S.kills++;S.shake=Math.max(S.shake,.25);
+function killEnemy(e){e.alive=false;const p=e.o.position,T=ETYPES[e.type];explosion(p.x,p.y,p.z,e.type==='tank'?2.4:1.4,new THREE.Color(LEVELS[S.lvl].glow));sfx('boom');S.score+=T.score*ptsMul();S.kills++;S.shake=Math.max(S.shake,.25);if(e.mis)misKill(e);
   const ch=e.type==='tank'?.45:.11;if(Math.random()<ch){const r=Math.random();spawnPickup(p.x,p.y,p.z,r<.38?'repair':r<.78||S.laserLvl>=3?'ammo':'power');}
   checkProgress();}
 function checkProgress(){const L=LEVELS[S.lvl];if(S.kills>=L.kills&&!S.bh){if(L.boss&&!S.bossDone){if(!S.boss)spawnBoss();}else spawnBlackHole();}}
@@ -1712,7 +1739,7 @@ function killBoss(){const b=S.boss;b.alive=false;S.bossDone=true;const p=b.o.pos
   setTimeout(()=>{if(S.boss===b){scene.remove(b.o);b.mat.dispose();S.boss=null;}updHud();spawnBlackHole();},1300);msg(b.B.name+' derrotado','var(--good)',2.2);}
 
 /* ---------- BLACK HOLE ---------- */
-function spawnBlackHole(){if(S.bh||S.state!=='play')return;const g=new THREE.Group();
+function spawnBlackHole(){if(S.bh||S.state!=='play')return;if(!capCanLeave(S.lvl+1)){capLockMsg();return;}const g=new THREE.Group();
   g.add(new THREE.Mesh(geo('bhS',()=>new THREE.SphereGeometry(12,40,24)),basic(0x000000,{fog:false})));
   const tilt=new THREE.Group();tilt.rotation.x=-1.22;tilt.rotation.y=.12;const disk=new THREE.Mesh(geo('bhD',()=>new THREE.RingGeometry(13,44,128,1)),new THREE.MeshBasicMaterial({map:DISK,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));tilt.add(disk);g.add(tilt);
   g.add(new THREE.Mesh(geo('bhR',()=>new THREE.TorusGeometry(12.4,.45,8,72)),basic(0xffe6b8,{fog:false,transparent:true,blending:THREE.AdditiveBlending})));
@@ -1963,7 +1990,8 @@ function buildMotherEstrella(asPlayer){const g=new THREE.Group();const T=motherT
 /* ---------- CIUDADELAS: naves-ciudad gigantes, una por galaxia ---------- */
 const CIT_NAMES=['Ciudadela Omega','Ciudadela Aurora','Ciudadela Solaris','Ciudadela Nébula','Ciudadela Vórtice','Ciudadela Zafiro','Ciudadela Eclipse','Ciudadela Titán','Ciudadela Quásar','Ciudadela Génesis'];
 const CIT_SC=4.6;
-function citMC(){const l=S.lvl,L=LEVELS[l];return {id:'citadel',name:CIT_NAMES[l%CIT_NAMES.length],cls:'Ciudad estelar',hull:l===0?0xc8d2e0:new THREE.Color(0xc8d2e0).lerp(new THREE.Color(L.accent),.18).getHex(),
+function citMC(){const l=S.lvl,L=LEVELS[l];if(isDraco()){const nm='Fortaleza Draco '+CIT_NAMES[l%CIT_NAMES.length].split(' ')[1];return {id:'citadel',name:nm,cls:'Fortaleza estelar Draco',hull:0x8e9c86,glow:DGL[l%DGL.length],style:1,gold:0xd4a84a,d:'La gran fortaleza de la Dimensión Draco en esta galaxia.'};}
+  return {id:'citadel',name:CIT_NAMES[l%CIT_NAMES.length],cls:'Ciudad estelar',hull:l===0?0xc8d2e0:new THREE.Color(0xc8d2e0).lerp(new THREE.Color(L.accent),.18).getHex(),
   glow:l===0?0x4fc8ff:new THREE.Color(L.accent).lerp(new THREE.Color(0x4fc8ff),.35).getHex(),style:1,gold:0xd4a84a,
   d:'Una ciudad entera que viaja por el espacio. Su gran hangar recibe a las naves nodrizas de toda la galaxia.'};}
 function mergeStatic(g){/* junta las piezas fijas que comparten material: menos llamadas de dibujo */
@@ -2031,10 +2059,99 @@ function buildCitadel(){const mc=citMC(),g=new THREE.Group();const T=motherTex()
       for(let k=0;k<5;k++){const rb=new THREE.Mesh(new THREE.BoxGeometry(1.6,7,.8),trim);rb.position.z=-22+k*11;p.add(rb);}g.add(p);b.doors.push({o:p,s});}
     b.warn=[];for(const dz of [-29,29]){const wl=glowSprite(0xffb020,6,0);wl.position.set(b.x+b.sd*2.4,10,b.z+dz);g.add(wl);b.warn.push(wl);}}
   g.userData.esc=esc;g.scale.setScalar(CIT_SC);return {g,blink,bays,mc};}
+/* ---------- CAPITANES Y MISIONES ---------- */
+const CAP_F=/^(Aeli|Tali|Nyx)\b/;
+function capFor(l){const L0=pilotList(FACTION).filter(p=>p.name!==PILOT.name);const good=L0.filter(p=>pilotViews(p));const list=good.length>=4?good:L0;const p=list[(l*7+3)%list.length];
+  const fem=CAP_F.test(p.name)||/a$/.test(p.name.split(' ')[0]);return {p,name:p.name,rank:fem?'Capitana':'Capitán'};}
+function capTitle(l){const c=capFor(l);return c.rank+' '+c.name;}
+function enemyFacN(){return isDraco()?'Alianza Estelar':'Dimensión Draco';}
+function enemyShipsN(){return isDraco()?'naves de la Alianza':'naves reptilianas Draco';}
+function capDone(l){return (capState.done[l]|0)>0||l<(capState.grand|0);}
+function capCanLeave(dest){if(dest===S.lvl||capDone(S.lvl))return true;const a=capState.act;return !!(a&&a.gal===dest);}
+function citNameOf(l){return isDraco()?'Fortaleza Draco '+CIT_NAMES[l%CIT_NAMES.length].split(' ')[1]:CIT_NAMES[l%CIT_NAMES.length];}
+function misMake(l,n){const types=['caza','territorio','ciudad'];const type=types[(l+n)%3];const fwd=(l+n)%4===3&&l+1<LEVELS.length;const gal=fwd?l+1:l;
+  const en=isDraco()?'de la Alianza':'Draco',GL=LEVELS[gal];const goal=type==='caza'?8+Math.floor(l/3)*2:type==='territorio'?25:4;
+  const T={caza:'Caza de escuadrón',territorio:'Ganar territorio',ciudad:'Destruir ciudad enemiga'}[type];
+  const where=gal===l?'en esta galaxia':'en '+GL.name;
+  const D={caza:'Un escuadrón '+en+' patrulla '+where+'. Lleva tu nave nodriza y derriba '+goal+' de sus cazas.',
+    territorio:'La '+enemyFacN()+' tomó un sector '+where+'. Lleva tu nodriza a su baliza y quédate dentro del territorio '+goal+' segundos hasta capturarlo.',
+    ciudad:'La '+enemyFacN()+' construyó una ciudad estelar '+where+'. Destruye sus '+goal+' reactores para derribarla.'}[type];
+  return {from:l,gal,type,goal,prog:0,title:T,desc:D,reward:30+l*6,n};}
+function misLine(a){if(!a)return '';const away=a.gal!==S.lvl;if(away)return a.title+' en '+LEVELS[a.gal].name+' · salta con GAL';
+  if(a.type==='caza')return a.title+' · '+(a.prog|0)+'/'+a.goal+' cazas';if(a.type==='territorio')return a.title+' · '+Math.min(100,Math.round(a.prog/a.goal*100))+'%';return a.title+' · '+(a.prog|0)+'/'+a.goal+' reactores';}
+function misHudUpd(){const el=$('misHud');if(!el)return;const a=capState.act;let t='';
+  if(a)t='MISIÓN · '+misLine(a)+(S.misObj&&a.gal===S.lvl?' · '+(S.misObj.dist/130).toFixed(1)+' km':'');
+  else if(!capDone(S.lvl))t='El '+capTitle(S.lvl).toLowerCase().replace(/^capitana/,'la capitana').replace(/^capitán/,'capitán')+' de la '+citNameOf(S.lvl)+' te espera con una misión';
+  el.textContent=t;el.hidden=!t;el.classList.toggle('lock',!a&&!capDone(S.lvl));}
+function capComm(txt,sec,l){const c=capFor(l==null?S.lvl:l);$('ecImg').src=c.p.img;$('ecName').textContent=c.rank+' '+c.name;$('ecFac').textContent='Transmisión · '+citNameOf(l==null?S.lvl:l);$('ecTxt').textContent=txt;
+  const e=$('enemyComm');e.classList.add('friend');e.hidden=false;ecT=sec||6;}
+let _ec=enemyComm;enemyComm=function(W,txt,sec){$('enemyComm').classList.remove('friend');_ec(W,txt,sec);};
+function capLockMsg(){if(S.time-(S.lockT||-99)<6)return;S.lockT=S.time;const a=capState.act;
+  const t=a?'Primero cumple tu misión: '+a.title.toLowerCase()+(a.gal!==S.lvl?' en '+LEVELS[a.gal].name:'')+'.':'No puedes salir de esta galaxia sin una misión. Ven a la '+citNameOf(S.lvl)+' a hablar conmigo.';
+  msg('Misión pendiente','var(--warn)',2.4);capComm(t,7);say('No puedes salir de esta galaxia hasta cumplir tu misión.');}
+/* cazas de la otra facción */
+function facFighter(k){const base=SHIPS[k%SHIPS.length];let m;
+  if(!isDraco())m=buildDracoShip(Object.assign({},base,{isDraco:true,col:DHULL[(k*2)%5],trim:new THREE.Color(DHULL[k%5]).multiplyScalar(.55).getHex(),glow:DGL[k%5]}));
+  else m=buildShip(Object.assign({},base,base.ali||{},{isDraco:false}));
+  const w=new THREE.Group();m.rotation.y=Math.PI;m.scale.setScalar(.85);w.add(m);return w;}
+function spawnMisEnemy(x,y,z,count){const e=spawnEnemy('fighter',x,y,z);scene.remove(e.o);disposeScene(e.o);const w=facFighter((Math.random()*10)|0);w.position.set(x,y,z);scene.add(w);e.o=w;
+  e.hp=Math.ceil((5+S.lvl*.4)*LEVELS[S.lvl].hpMul);e.mis=count?1:2;e.holdT=R(4,7);return e;}
+/* objetivo de misión en el espacio */
+function misColors(){return isDraco()?{hull:0xb8c4d6,glow:0x4fc8ff,dark:0x1a2434}:{hull:0x4a5a40,glow:0x6aff40,dark:0x161c12};}
+function spawnMisObj(){const a=capState.act;if(!a)return;const C0=misColors();const g=new THREE.Group();const sd=Math.random()<.5?-1:1;g.position.copy(farDir(sd,1300,.15,.45));g.position.y=clamp(g.position.y,-60,90);
+  const hm=new THREE.MeshStandardMaterial({color:C0.hull,metalness:.4,roughness:.5,flatShading:true,fog:false}),dm=new THREE.MeshStandardMaterial({color:C0.dark,metalness:.5,roughness:.5,flatShading:true,fog:false}),gm=basic(C0.glow,{fog:false});
+  const add=(gm2,m,x,y,z)=>{const ms=new THREE.Mesh(gm2,m);ms.position.set(x,y,z);g.add(ms);return ms;};
+  const O={type:a.type,o:g,dist:1300,mats:[hm,gm],cores:[],t:0,spawned:0,started:false,fireT:3};
+  if(a.type==='caza'){add(new THREE.OctahedronGeometry(6),gm,0,0,0);const r=add(new THREE.TorusGeometry(14,.6,6,40),gm,0,0,0);r.userData.spin=1;
+    g.add(msLabel('ESCUADRÓN '+(isDraco()?'DE LA ALIANZA':'DRACO'),'#ff6070',0,18,0,40));}
+  else if(a.type==='territorio'){add(new THREE.CylinderGeometry(3,6,60,6),dm,0,30,0);add(new THREE.OctahedronGeometry(7),gm,0,66,0);for(let k=0;k<3;k++)add(new THREE.TorusGeometry(10-k*2,.5,6,24).rotateX(Math.PI/2),gm,0,20+k*14,0);
+    const zr=add(new THREE.TorusGeometry(160,1.2,6,96).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4060,transparent:true,opacity:.75,fog:false}),0,0,0);O.zone=zr;
+    const disc=add(new THREE.CircleGeometry(160,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff4060,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}),0,0,0);O.disc=disc;
+    O.lbl=msLabel('TERRITORIO '+(isDraco()?'DE LA ALIANZA':'DRACO'),'#ff6070',0,86,0,50);g.add(O.lbl);}
+  else{/* ciudad enemiga */
+    add(new THREE.CylinderGeometry(42,50,26,10),hm,0,0,0);add(new THREE.CylinderGeometry(30,42,14,10),dm,0,20,0);add(new THREE.SphereGeometry(26,16,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:C0.glow,emissive:C0.glow,emissiveIntensity:.4,transparent:true,opacity:.55,fog:false}),0,27,0);
+    for(let k=0;k<8;k++){const a2=k/8*Math.PI*2;const ht=R(30,70);add(new THREE.ConeGeometry(4,ht,6),hm,Math.cos(a2)*36,13+ht/2,Math.sin(a2)*36);}
+    add(new THREE.CylinderGeometry(20,8,30,10),dm,0,-28,0);const rg=add(new THREE.TorusGeometry(62,2,6,48).rotateX(Math.PI/2),gm,0,0,0);rg.userData.spin=1;
+    g.add(msLabel('CIUDAD '+(isDraco()?'DE LA ALIANZA':'DRACO'),'#ff6070',0,90,0,52));
+    for(let k=0;k<a.goal;k++){const a2=k/a.goal*Math.PI*2+.4;const cm=new THREE.Mesh(new THREE.SphereGeometry(7,14,10),new THREE.MeshStandardMaterial({color:0xff3050,emissive:0xff2040,emissiveIntensity:1,fog:false}));
+      const off=new THREE.Vector3(Math.cos(a2)*58,6,Math.sin(a2)*58);cm.position.copy(g.position).add(off);const hl=glowSprite(0xff3050,22,.8);cm.add(hl);scene.add(cm);
+      const hp=26+S.lvl*4;O.cores.push({o:cm,off,r:9,hp,max:hp,alive:true,kind:'core',flash:0});}}
+  scene.add(g);S.misObj=O;const en=enemyShipsN();
+  capComm(a.type==='caza'?'Escuadrón enemigo localizado. Vuela hacia la señal roja y derriba sus '+en+'.':a.type==='territorio'?'La baliza enemiga está marcada en tu radar. Entra al círculo y resiste hasta capturarlo.':'La ciudad enemiga está en tu radar. Destruye sus reactores rojos.',7,a.from);}
+function removeMis(){const O=S.misObj;if(!O)return;scene.remove(O.o);disposeScene(O.o);for(const c of O.cores){scene.remove(c.o);disposeScene(c.o);}S.misObj=null;}
+function misUpdate(dt,spd,playing){if(S.state==='play'&&!S.paused){S.misHT=(S.misHT||0)-dt;if(S.misHT<=0){S.misHT=.3;misHudUpd();}}
+  const a=capState.act;if(S.state==='play'&&a&&a.gal===S.lvl&&!S.misObj&&!S.bh&&S.time>(S.misSpawnT||0))spawnMisObj();
+  const O=S.misObj;if(!O)return;O.t+=dt;
+  if(playing){const dz=spd*.9*dt;O.o.position.z+=dz;}
+  const d0=O.o.position.length();if(playing&&d0>2600){O.o.position.multiplyScalar(2600/d0);}
+  for(const c of O.cores){c.o.position.copy(O.o.position).add(c.off.clone().applyQuaternion(O.o.quaternion));c.dist=c.o.position.length();if(c.flash>0){c.flash-=dt;}c.o.material.emissiveIntensity=c.flash>0?3:1+Math.sin(O.t*5)*.3;}
+  O.dist=O.o.position.length();O.o.traverse(o=>{if(o.userData.spin)o.rotation.z+=dt*.4;});
+  if(!a||S.state!=='play')return;
+  const near=O.dist;
+  if(O.type==='caza'){if(!O.started&&near<800){O.started=true;msg('¡Escuadrón enemigo!','var(--danger)',2);say('Escuadrón enemigo detectado.');}
+    if(O.started){const alive=enemies.filter(e=>e.alive&&e.mis===1).length;if(alive<3&&O.spawned<a.goal+2){const p=O.o.position;for(let k=0;k<2;k++){spawnMisEnemy(p.x+R(-30,30),p.y+R(-15,15),p.z+R(-30,30),true);O.spawned++;}}}}
+  else if(O.type==='territorio'){const inside=near<165;if(inside){a.prog=Math.min(a.goal,a.prog+dt);O.zone.material.color.setHex(0xffd23f);}else O.zone.material.color.setHex(0xff4060);
+    if(inside&&!O.started){O.started=true;msg('Capturando territorio','#ffd23f',2);}
+    if(inside){O.fireT-=dt;if(O.fireT<=0){O.fireT=7;const p=O.o.position;for(let k=0;k<2;k++)spawnMisEnemy(p.x+R(-60,60),p.y+R(10,40),p.z+R(-60,60),false);}}
+    if(a.prog>=a.goal){const C1=isDraco()?0x6aff40:0x4fc8ff;O.zone.material.color.setHex(C1);O.disc.material.color.setHex(C1);for(const m of O.mats)if(m.color)m.color.setHex(C1);msg('¡Territorio capturado!','var(--good)',2.4);say('Territorio capturado.');misComplete();}}
+  else if(O.type==='ciudad'){if(near<520){O.fireT-=dt;if(O.fireT<=0){O.fireT=R(1.2,2);const c=O.cores.find(c=>c.alive);if(c){const p=c.o.position;enemyShoot(p.x,p.y,p.z,P.x,P.y,0,46+S.lvl*2);}}}
+    if(!O.started&&near<700){O.started=true;msg('Ciudad enemiga a la vista','var(--danger)',2);}}}
+function coreKill(c){c.alive=false;const p=c.o.position;explosion(p.x,p.y,p.z,4,new THREE.Color(0xff4060));sfx('boom');S.shake=Math.max(S.shake,.6);S.score+=600*ptsMul();scene.remove(c.o);
+  const a=capState.act,O=S.misObj;if(!a||!O)return;a.prog=O.cores.filter(k=>!k.alive).length;msg('Reactor destruido '+a.prog+'/'+a.goal,'#ffd23f',1.4);
+  if(a.prog>=a.goal){const p0=O.o.position.clone();for(let k=0;k<10;k++)setTimeout(()=>{explosion(p0.x+R(-50,50),p0.y+R(-25,25),p0.z+R(-50,50),5,new THREE.Color(0xff8040));sfx('boom');S.shake=1;},k*160);
+    setTimeout(()=>{if(S.misObj===O)removeMis();},1700);msg('¡Ciudad enemiga destruida!','var(--good)',2.6);say('Ciudad enemiga destruida.');misComplete(true);}}
+function misKill(e){const a=capState.act;if(!a||a.type!=='caza'||e.mis!==1)return;a.prog++;if(a.prog>=a.goal){msg('¡Escuadrón derrotado!','var(--good)',2.4);misComplete();}}
+function misComplete(keep){const a=capState.act;if(!a)return;capState.done[a.from]=(capState.done[a.from]|0)+1;capState.act=null;savedCry+=a.reward;S.score+=2500*ptsMul();
+  for(const e of enemies)if(e.mis)e.alive=false,scene.remove(e.o);
+  if(!keep)setTimeout(()=>removeMis(),2500);saveProf();updHud();misHudUpd();
+  capComm('¡Misión cumplida! Ganaste '+a.reward+' cristales. '+(LEVELS[S.lvl+1]?'Ya puedes viajar a otras galaxias. ':'')+'Regresa a la ciudadela por tu siguiente misión.',8,a.from);
+  say('Misión cumplida. Regresa con el capitán por tu siguiente misión.');if(actx&&!S.muted){tone('sine',520,880,.3,.06);setTimeout(()=>tone('sine',660,1040,.4,.06),220);}
+  setTimeout(()=>{if(S.state==='play')checkProgress();},3000);}
 function spawnCitadel(d){const b=buildCitadel();const sd=Math.random()<.5?-1:1;b.g.position.copy(farDir(sd,d||2300,d?.2:.25,d?.5:.9));b.g.position.y=Math.max(-120,Math.min(160,b.g.position.y));
   b.g.rotation.y=-sd*Math.PI/2+R(-.35,.35);scene.add(b.g);S.citadel={o:b.g,blink:b.blink,bays:b.bays,mc:b.mc,dist:d||2300,told:false};
-  msg(b.mc.name+' a la vista: una ciudad en el espacio','#7fd4ff',3.2);say('Atención: '+b.mc.name+' a la vista. Solo las naves nodrizas pueden aterrizar en su gran hangar.');}
+  msg(b.mc.name+' a la vista: una ciudad en el espacio','#7fd4ff',3.2);setTimeout(capHint,3500);say('Atención: '+b.mc.name+' a la vista. Solo las naves nodrizas pueden aterrizar en su gran hangar.');}
 function citDoorsClose(){const c=S.citadel;if(!c)return;for(const b of c.bays){if(b.doors)for(const d of b.doors){d.o.scale.y=1;d.o.position.y=d.s*4.3;}if(b.warn)for(const w of b.warn)w.material.opacity=0;}}
+function capHint(){if(!capDone(S.lvl)&&!capState.act&&S.state==='play'){capComm('Piloto, preséntate en la '+citNameOf(S.lvl)+'. Necesito tu nave nodriza para una misión contra la '+enemyFacN()+'.',8);}}
 function citadelAhead(){/* al tomar el mando de la nodriza, la ciudadela queda enfrente y cerca */const c=S.citadel;if(!c){spawnCitadel(1500);return;}
   if(c.o.position.z>-300||c.dist>2400){const sd=c.o.position.x>=0?1:-1;c.o.position.copy(farDir(sd,1500,.2,.5));c.o.position.y=Math.max(-80,Math.min(120,c.o.position.y));c.o.rotation.y=-sd*Math.PI/2+R(-.3,.3);c.told=false;}
   msg(c.mc.name+' enfrente: vuela hacia ella para aterrizar','#7fd4ff',3);}
@@ -2211,6 +2328,14 @@ function citadelInterior(G,MC){const sc=G.sc,gl=MC.glow,L=LEVELS[S.lvl];G.walls=
     wallB(tx-HW-.7,tx-3.2,tz+HW-.3,tz+HW+.5,-1,FH-.5);wallB(tx+3.2,tx+HW+.7,tz+HW-.3,tz+HW+.5,-1,FH-.5);wallB(tx-HW-.7,tx+HW+.7,tz+HW-.3,tz+HW+.5,FH-.5,NF*FH);
     wallB(tx-HW-1,tx+HW+1,tz-HW-1,tz+HW+1,-1,NF*FH+2,{drive:true});
     wallB(tx-12.4,tx-7.6,tz-12.4,tz-7.6,-1,NF*FH,{elev:true});});
+  /* ---- puesto de mando del capitán ---- */
+  {const cx=-20,cz=42,cap=capFor(S.lvl);const plat=new THREE.Mesh(new THREE.CylinderGeometry(7,7.6,.6,28),M(0x2a3448,{metalness:.6,roughness:.35}));plat.position.set(cx,.3,cz);sc.add(plat);
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(7.2,.18,6,40).rotateX(Math.PI/2),basic(gl));ring.position.set(cx,.65,cz);sc.add(ring);
+   const tbl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,1.6,2.2,16),M(new THREE.Color(MC.hull).multiplyScalar(.5).getHex()));tbl.position.set(cx-3.6,1.7,cz-2);sc.add(tbl);
+   const holo=glowSprite(gl,6,.85);holo.position.set(cx-3.6,4.4,cz-2);sc.add(holo);const hr=new THREE.Mesh(new THREE.TorusGeometry(1.8,.08,6,32),basic(gl));hr.position.set(cx-3.6,4.4,cz-2);hr.rotation.x=1.2;sc.add(hr);G.capHolo=hr;
+   for(const sd of [-1,1]){const bn=new THREE.Mesh(new THREE.BoxGeometry(.25,9,2.4),basic(isDraco()?0x6aff40:0x4f8dff));bn.position.set(cx+sd*6.6,4.5,cz-5);sc.add(bn);}
+   const w=buildPilotDoll(cap.p.look,cap.p.acc,cap.p.img,isDraco(),pilotBody(cap.p),pilotViews(cap.p));w.g.position.set(cx+1.4,.6,cz);w.g.rotation.y=0;w.g.scale.setScalar(1.1);sc.add(w.g);
+   sc.add(msLabel((cap.rank+' · '+cap.name).toUpperCase(),'#ffd23f',cx,9,cz,13));G.cap={x:cx+1.4,z:cz,w,c:cap};G.blocks.push({x:cx-3.6,z:cz-2,r:2.6});}
   /* ---- nave de paseo ---- */
   {const vx=18,vz=44;const pad=new THREE.Mesh(new THREE.CylinderGeometry(4.6,5,.4,24),M(0x3a4458));pad.position.set(vx,.2,vz);sc.add(pad);
    const ring=new THREE.Mesh(new THREE.TorusGeometry(4.8,.15,6,32).rotateX(Math.PI/2),basic(0xffd23f));ring.position.set(vx,.45,vz);sc.add(ring);
@@ -2228,15 +2353,16 @@ function citMove(G,pv,dt){const y=G.drive?G.alt:(pv.y||0);const dx=pv.x-G.px,dz=
   G.px=pv.x;G.pz=pv.z;
   /* pisos: se ocultan los de arriba cuando estás adentro */
   const T=G.drive?null:citTower(G,pv);for(const t of G.towers){const cur=t===T?Math.round((pv.y||0)/t.FH):99;t.floors.forEach((fg,f)=>fg.visible=f<=cur);t.roof.visible=cur>=99;}
-  G.inTower=T;
+  G.inTower=T;if(G.capHolo)G.capHolo.rotation.z+=dt*.8;
   /* nave de paseo */
   const V=G.veh;if(V){if(G.drive){const up=keys[' ']||keys.j||keys.r||touchRise,dn=keys.shift||keys.c||touchCrouch;G.alt=clamp(G.alt+((up?1:0)-(dn?1:0))*14*dt,1.6,pv.z>56&&Math.abs(pv.x)<76?54:110);
       const tb=clamp(angD(pv.face,V.g.rotation.y-Math.PI)*1.2,-.6,.6);V.bank+=(tb-V.bank)*Math.min(1,dt*4);V.g.position.set(pv.x,G.alt+Math.sin(G.t*2)*.15,pv.z);V.g.rotation.y+=angD(pv.face+Math.PI,V.g.rotation.y)*Math.min(1,dt*5);V.g.rotation.z=-V.bank;}
     else V.g.position.y=1.6+Math.sin(G.t*2)*.15;}}
-function citNear(G,pv){if(G.drive)return 'veh';const T=G.inTower;if(T&&Math.hypot(pv.x-T.elev.x,pv.z-T.elev.z)<3.6)return 'elev';
+function citNear(G,pv){if(G.drive)return 'veh';if(G.cap&&!G.inTower&&Math.hypot(pv.x-G.cap.x,pv.z-G.cap.z)<6.5)return 'cap';const T=G.inTower;if(T&&Math.hypot(pv.x-T.elev.x,pv.z-T.elev.z)<3.6)return 'elev';
   if(G.veh&&Math.hypot(pv.x-G.veh.g.position.x,pv.z-G.veh.g.position.z)<5.5)return 'veh';
   for(let i=0;i<G.wins.length;i++){const w=G.wins[i];if(Math.hypot(pv.x-w.x,pv.z-w.z)<26)return 'mir'+i;}return null;}
 function citAction(n){const G=CT,pv=G.pilot;
+  if(n==='cap'){openCapPanel();return true;}
   if(n==='veh'){if(G.drive){G.drive=false;G.alt=1.6;pv.w.g.visible=true;const V=G.veh;let px=pv.x+3.5,pz=pv.z;pv.x=px;pv.z=pz;G.px=px;G.pz=pz;citCollide(G,pv,.5,false);G.px=pv.x;G.pz=pv.z;V.g.position.set(V.g.position.x,1.6,V.g.position.z);V.g.rotation.z=0;$('touch').classList.remove('drive');$('joyhint').textContent='Arrastra para caminar';$('tHop').textContent=$('tHop').dataset.t0||$('tHop').textContent;$('tCrouch').textContent='AGACHAR';msg('Te bajaste de la nave','#ffd23f',1.4);}
     else{G.drive=true;G.alt=3;pv.y=0;pv.w.g.visible=false;pv.x=G.veh.g.position.x;pv.z=G.veh.g.position.z;G.px=pv.x;G.pz=pv.z;$('touch').classList.add('drive');$('joyhint').textContent='Arrastra para volar';{const b=$('tHop');if(!b.dataset.t0)b.dataset.t0=b.textContent;b.textContent='SUBIR';$('tCrouch').textContent='BAJAR';}if(actx&&!S.muted)tone('sawtooth',160,420,.5,.05);
       msg(isTouch?'Joystick para volar · SUBIR / BAJAR para la altura':'WASD para volar · Espacio sube, Shift baja · E para bajarte','#ffd23f',3.2);say('Nave de paseo lista. Recorre toda la ciudadela.');}
@@ -2244,6 +2370,18 @@ function citAction(n){const G=CT,pv=G.pilot;
   if(n==='elev'){const T=G.inTower;if(!T)return true;let f=Math.round((pv.y||0)/T.FH)+1;if(f>=T.NF)f=0;pv.y=f*T.FH;if(actx&&!S.muted)tone('sine',300+f*120,500+f*120,.25,.05);msg(T.name+' · '+(f===0?'Planta baja':'Piso '+f),'#7fd4ff',1.6);G.near=null;cyNearUI();return true;}
   if(n.startsWith('mir')){const w=G.wins[+n.slice(3)];G.lookWin={w,t:6};say('Desde el mirador se ve todo el universo '+LEVELS[S.lvl].de+'.');return true;}
   return false;}
+function openCapPanel(){const l=S.lvl,c=capFor(l),a=capState.act;$('cpImg').src=c.p.img;$('cpEye').textContent=(isDraco()?'Dimensión Draco':'Alianza Estelar')+' · '+citNameOf(l);$('cpName').textContent=c.rank+' '+c.name;
+  const tags=[];let say0,mis=null,ok=true;
+  if(a){mis=a;say0=a.from===l?'Tu misión sigue en curso, piloto. No regreses hasta cumplirla.':'Ya tienes una misión de la '+citNameOf(a.from)+'. Cúmplela primero.';ok=false;
+    tags.push('<em>En curso</em>','<em>'+misLine(a)+'</em>');$('cpOk').textContent='¡A la orden!';}
+  else{const n=capState.n[l]|0;mis=misMake(l,n);S.capOffer=mis;
+    say0=(n===0?'Bienvenido a la '+citNameOf(l)+', piloto. Aquí mando yo. ':'Buen trabajo, piloto. Tengo otra misión para ti. ')+'Tu nave nodriza irá a combatir a la '+enemyFacN()+'.';
+    tags.push('<em>'+(mis.gal===l?'En esta galaxia':'Salto a '+LEVELS[mis.gal].name)+'</em>','<em>Premio: '+mis.reward+' cristales</em>');$('cpOk').textContent='Aceptar misión';}
+  tags.push(capDone(l)?'<em class="ok">Puedes viajar a otras galaxias</em>':'<em class="no">Debes cumplir una misión para salir de esta galaxia</em>');
+  $('cpSay').textContent='“'+say0+'”';$('cpMT').textContent=mis.title;$('cpMD').textContent=mis.desc;$('cpTags').innerHTML=tags.join('');$('cpNo').hidden=!!a;$('cpOk').dataset.mode=a?'close':'accept';
+  $('capPanel').hidden=false;if(actx&&!S.muted)tone('sine',440,660,.15,.05);}
+function capAccept(){const m=S.capOffer;if(!m)return;capState.act=m;capState.n[m.from]=(capState.n[m.from]|0)+1;S.capOffer=null;saveProf();$('capPanel').hidden=true;
+  msg('Misión aceptada: '+m.title,'#ffd23f',2.6);say('Misión aceptada. Sube a tu nave nodriza y despega.');if(CT){CT.near=null;cyNearUI();}}
 function citArriveStart(G){const S0=G.myShip;if(!S0)return;G.arrive={t:0,pad:S0.position.clone(),yaw:S0.rotation.y};S0.position.set(0,34,233);S0.rotation.y=0;
   G.pilot.w.g.visible=false;if(G.myLbl)G.myLbl.visible=false;G.arrGlow=[];for(const dx of [-5,5]){const f=glowSprite(MOTHER_SHIP&&MOTHER_SHIP.glow||0x7fd4ff,10,.9);f.position.set(dx,0,22);S0.add(f);G.arrGlow.push(f);}
   G.padLights=[];for(let k=0;k<8;k++){const a=k/8*Math.PI*2,l=glowSprite(0x5dffa8,4,0);l.position.set(G.arrive.pad.x+Math.cos(a)*20,2.4,G.arrive.pad.z+Math.sin(a)*20);G.sc.add(l);G.padLights.push(l);}
@@ -2275,7 +2413,7 @@ function citCam(G,pv,dt){if(G.arrive){citArriveUpdate(G,dt);if(G.arrive)citArriv
   if(G.drive){const hi=clamp((G.alt-3)/60,0,1);cyTmp.set(pv.x,G.alt+8+hi*14,pv.z+22+hi*16);G.camPos.lerp(cyTmp,Math.min(1,dt*3));G.look.lerp(cyTmp.set(pv.x,G.alt-hi*6,pv.z-12),Math.min(1,dt*4));return true;}
   if(G.inTower){const y=pv.y||0;cyTmp.set(pv.x,y+5.2,pv.z+10);G.camPos.lerp(cyTmp,Math.min(1,dt*5));G.look.lerp(cyTmp.set(pv.x,y+1.6,pv.z-6),Math.min(1,dt*6));return true;}
   return false;}
-function exitCitadel(){citDoorsClose();$('cyArr').hidden=true;$('touch').classList.remove('walk');$('joyhint').textContent='Arrastra aquí para volar';$('tView').hidden=!S.flyMother;if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;$('touch').classList.remove('drive');if($('tHop').dataset.t0)$('tHop').textContent=$('tHop').dataset.t0;$('tCrouch').textContent='AGACHAR';touchRise=false;
+function exitCitadel(){citDoorsClose();$('capPanel').hidden=true;S.misSpawnT=S.time+5;$('cyArr').hidden=true;$('touch').classList.remove('walk');$('joyhint').textContent='Arrastra aquí para volar';$('tView').hidden=!S.flyMother;if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;$('touch').classList.remove('drive');if($('tHop').dataset.t0)$('tHop').textContent=$('tHop').dataset.t0;$('tCrouch').textContent='AGACHAR';touchRise=false;
   {const c=S.citadel;if(c){const sd=Math.random()<.5?-1:1;c.o.position.set(sd*620,-40,260);c.o.rotation.y=sd>0?Math.PI/2+.5:-Math.PI/2-.5;c.told=true;c.dist=c.o.position.length();}}
   $('hud').hidden=false;$('touch').hidden=!isTouch;ship.visible=true;ship.up.set(0,1,0);ship.scale.setScalar(SHIPSC);ship.rotation.set(0,0,0);ship.position.set(0,0,0);P.x=0;P.y=1;P.vx=P.vy=0;
   S.camBlend=60;S.inv=2;S.state='play';fadeFlash();musicMuffle(false);msg('Despegando de la ciudadela','var(--accent)',2);updHud();}
@@ -3079,7 +3217,8 @@ function exitCity(){if(!CT)return;if(CT.fromCitadel){exitCitadel();return;}if(CT
   if(HG){HG.pilot.x=-14;HG.pilot.z=DOORZ;HG.pilot.face=Math.PI/2;HG.near=null;HG.mode='walk';hgNearUI();}}
 function cyNearUI(){const n=CT.near,card=$('cyCard'),act=$('cyAct');if(!n||CT.mode!=='walk'){card.hidden=true;act.hidden=true;return;}card.hidden=false;act.hidden=false;
   const set=(a,b,c,d)=>{$('cyName').textContent=a;$('cyCls').textContent=b;$('cyDesc').textContent=c;act.textContent=d;};const H=LEVELS[S.lvl].home;
-  if(n==='veh')set('Nave de paseo',CT.drive?'Volando':'Vehículo de la ciudadela',CT.drive?'Vuela por toda la ciudad. Sube y baja para ver los edificios desde arriba.':'Una nave chiquita para recorrer toda la ciudadela por dentro.',CT.drive?'Bajarme':'Subirme');
+  if(n==='cap'){const c=CT.cap.c,a=capState.act;set(c.rank,c.name,a?'Misión en curso: '+misLine(a)+'.':'Te dará tu misión contra la '+enemyFacN()+'.','Hablar con '+(c.rank==='Capitana'?'la capitana':'el capitán'));}
+  else if(n==='veh')set('Nave de paseo',CT.drive?'Volando':'Vehículo de la ciudadela',CT.drive?'Vuela por toda la ciudad. Sube y baja para ver los edificios desde arriba.':'Una nave chiquita para recorrer toda la ciudadela por dentro.',CT.drive?'Bajarme':'Subirme');
   else if(n==='elev'){const T=CT.inTower,f=Math.round((CT.pilot.y||0)/T.FH);set('Elevador',T.name+' · '+(f===0?'Planta baja':'Piso '+f),'Sube piso por piso para ver los cuartos. Desde el último piso regresa a la planta baja.',f+1>=T.NF?'Bajar a planta baja':'Subir al piso '+(f+1));}
   else if(n&&n.startsWith('mir'))set('Mirador','Ventanal al universo','Desde aquí se ven los planetas y las estrellas de '+LEVELS[S.lvl].name+'.','Mirar el universo');
   else if(n==='port'&&CT.fromCitadel)set('Hangar de nodrizas','Tu nave nodriza','Sube a tu nave nodriza y despega de la ciudadela.','Despegar');
@@ -3190,7 +3329,7 @@ const MIS_VOZ={muestras:'Misión: recoge todas las muestras de cristal. Usa el r
   rescate:'Misión: rescata a los astronautas perdidos y tráelos a la cápsula.',carrera:'Misión: súbete al rover y cruza todos los anillos antes de que se acabe el tiempo.',meteoros:'Misión: recoge las celdas de energía. Cuidado con la lluvia de meteoritos.'};
 let siteCount=[];try{siteCount=JSON.parse(localStorage.getItem('hde_sites')||'[]');}catch(_){}
 try{if(!localStorage.getItem('hde_prof_ok')){profKey=pKey('alianza',savedPilot);saveProf();localStorage.setItem('hde_prof_ok','1');}}catch(_){}
-profKey=pKey(FACTION,selIdx());{const j=readProf(FACTION,selIdx());if(j){maxReached=Math.min(14,j.max|0);savedShip=j.ship|0;savedMis=j.mis|0;savedCry=j.cry|0;siteCount=Array.isArray(j.sites)?j.sites:[];}else{maxReached=0;savedShip=0;savedMis=0;savedCry=0;siteCount=[];}}
+profKey=pKey(FACTION,selIdx());{const j=readProf(FACTION,selIdx());if(j){maxReached=Math.min(14,j.max|0);savedShip=j.ship|0;savedMis=j.mis|0;savedCry=j.cry|0;siteCount=Array.isArray(j.sites)?j.sites:[];capState=normCap(j.cap,maxReached);}else{maxReached=0;savedShip=0;savedMis=0;savedCry=0;siteCount=[];capState=normCap(null,0);}}
 function siteMission(l){return MISIONES[(l+2*(siteCount[l]||0))%5];}
 
 /* cápsula de aterrizaje (la misma en la nave y en el suelo) */
@@ -3832,7 +3971,7 @@ function smRouteUI(){const r=S.route,el=$('smRoute');el.hidden=!r;$('smClear').h
 function setRoute(l,kind){if(l>maxReached)return;const L=LEVELS[l];S.route={l,kind,name:kind==='land'?L.home.planet.charAt(0).toUpperCase()+L.home.planet.slice(1):EXPLORE[l].n};smRouteUI();if(actx&&!S.muted)tone('sine',500,900,.12,.06);
   say(l!==S.lvl?'Rumbo fijado. Haremos un salto al hiperespacio hasta esa galaxia cuando despegues.':'Rumbo fijado. Cuando despegues, el piloto automático te llevará hasta allá.',1,1,null,'Capitana Orión','cap');}
 /* al despegar desde la nave nodriza */
-function routeDepart(){const r=S.route;if(!r)return;if(r.l!==S.lvl){hyperJump(r.l);return;}routeSpawn();}
+function routeDepart(){const r=S.route;if(!r)return;if(r.l!==S.lvl){if(!capCanLeave(r.l)){S.route=null;capLockMsg();return;}hyperJump(r.l);return;}routeSpawn();}
 function hyperJump(l){S.state='warp';S.warpT=0;S.warpSwapped=false;S.warpTo=l;sfx('warp');firing=false;beam.visible=false;$('touch').hidden=true;setLandUI(null);setDockUI(false);setPodUI(false);
   msg('Salto al hiperespacio','#ffd23f',1.6);say('Salto al hiperespacio. Sujétate, piloto.');}
 function routeSpawn(){const r=S.route;if(!r||r.l!==S.lvl)return;let o=null;
@@ -3874,7 +4013,7 @@ function openPilotView(i){PV.i=i;PV.k=0;const pl=pvPilot();if(!pl)return;const c
 function pvStop(){if(PV.spin){clearInterval(PV.spin);PV.spin=null;}PV.walk=false;$('pilotView').classList.remove('walking');$('pvSpin').classList.remove('on');$('pvWalk').classList.remove('on');}
 function pvTurn(d){PV.k+=d;pvRender();}
 function closePilotView(){pvStop();$('pilotView').hidden=true;pilotCards();}
-$('pvBack').addEventListener('click',closePilotView);$('cyArrSkip').addEventListener('click',()=>{if(CT&&CT.arrive)CT.arrive.t=Math.max(CT.arrive.t,12.5);});$('pvL').addEventListener('click',()=>pvTurn(-1));$('pvR').addEventListener('click',()=>pvTurn(1));
+$('pvBack').addEventListener('click',closePilotView);$('cpNo').addEventListener('click',()=>{$('capPanel').hidden=true;});$('cpOk').addEventListener('click',()=>{if($('cpOk').dataset.mode==='accept')capAccept();else $('capPanel').hidden=true;});$('cyArrSkip').addEventListener('click',()=>{if(CT&&CT.arrive)CT.arrive.t=Math.max(CT.arrive.t,12.5);});$('pvL').addEventListener('click',()=>pvTurn(-1));$('pvR').addEventListener('click',()=>pvTurn(1));
 $('pvViews').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PV.k=PV_ORDER.indexOf(b.dataset.v);pvRender();});
 $('pvOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pl=pvPilot();try{localStorage.setItem('hde_outfit_'+pilotSlug(pl),b.dataset.o);}catch(_){}for(const z of $('pvOut').children)z.classList.toggle('on',z===b);pvRender();if(actx&&!S.muted)tone('sine',600,900,.08,.05);});
 $('pvSpin').addEventListener('click',()=>{const on=!PV.spin;pvStop();if(on){PV.spin=setInterval(()=>pvTurn(1),700);$('pvSpin').classList.add('on');}});
@@ -4171,12 +4310,12 @@ function toMenu(){stopVox();restoreSmallShip();if(S.state==='carrera'){$('raceFr
   $('over').hidden=true;$('hud').hidden=true;$('touch').hidden=true;$('card').classList.remove('on');$('flash').style.opacity=0;
   ship.visible=true;ship.scale.setScalar(.72);ship.rotation.set(0,0,0);P.x=P.y=0;renderMenu();$('menu').hidden=false;}
 function openGalMap(){if(S.state!=='play'||S.uturn>0)return;S.paused=true;S.galOpen=true;const box=$('galList');box.innerHTML='';
-  for(let l=0;l<=Math.min(maxReached,LEVELS.length-1);l++){const L=LEVELS[l],here=l===S.lvl,prev=l===S.prevLvl&&!here;const b=document.createElement('button');b.className='gl'+(here?' here':prev?' prev':'');b.dataset.l=l;
-    b.innerHTML='<em>'+(here?'Aquí estás':prev?'De aquí vienes':'Galaxia '+(l+1))+'</em><b>'+L.name+'</b><span>Planeta: '+L.home.planet+'</span>';box.appendChild(b);}
+  const mgal=capState.act?capState.act.gal:-1;for(let l=0;l<=Math.min(Math.max(maxReached,mgal),LEVELS.length-1);l++){if(l>maxReached&&l!==mgal)continue;const L=LEVELS[l],here=l===S.lvl,prev=l===S.prevLvl&&!here;const b=document.createElement('button');b.className='gl'+(here?' here':prev?' prev':'');b.dataset.l=l;
+    b.innerHTML='<em>'+(here?'Aquí estás':l===mgal?'Tu misión':prev?'De aquí vienes':'Galaxia '+(l+1))+(!here&&!capCanLeave(l)?' · 🔒':'')+'</em><b>'+L.name+'</b><span>Planeta: '+L.home.planet+'</span>';box.appendChild(b);}
   const gb=$('galBack');const pv=S.prevLvl;gb.hidden=!(pv!=null&&pv!==S.lvl&&pv<=maxReached);if(!gb.hidden){gb.textContent='Regresar a '+LEVELS[pv].name;gb.dataset.l=pv;}
   $('galMap').hidden=false;if(actx&&!S.muted)tone('sine',500,900,.12,.05);}
 function closeGalMap(){$('galMap').hidden=true;if(S.galOpen){S.galOpen=false;S.paused=false;}}
-function galJump(l){l=+l;if(isNaN(l)||l===S.lvl||l>maxReached){closeGalMap();return;}if(S.fuel<25){msg('Te falta combustible para el salto','var(--danger)',2);say('No hay combustible suficiente para el salto.');return;}
+function galJump(l){l=+l;const ma=capState.act&&capState.act.gal===l;if(isNaN(l)||l===S.lvl||(l>maxReached&&!ma)){closeGalMap();return;}if(!capCanLeave(l)){closeGalMap();capLockMsg();return;}if(S.fuel<25){msg('Te falta combustible para el salto','var(--danger)',2);say('No hay combustible suficiente para el salto.');return;}
   closeGalMap();S.fuel-=25;S.route=null;msg('Rumbo a '+LEVELS[l].name,'#ffd23f',2);hyperJump(l);}
 function startTurn(ang,dir,kind){if(S.state!=='play'||S.paused||S.uturn>0)return;S.uturn=S.uturnTot=ang;S.uturnDir=dir;S.uturnKind=kind;
   if(actx&&!S.muted){tone('sawtooth',260,620,.35,.05);noise(.35,.05,1200);}msg(ang>2?'Pirueta de 180°':'Giro de 90° '+(dir>0?'a la derecha':'a la izquierda'),'#7fd4ff',1);if(ang>2){$('rearWarn').hidden=true;S.rearN=0;}}
@@ -4226,6 +4365,7 @@ function drawNav(){const W=navC.clientWidth||innerWidth,H=navC.clientHeight||inn
   if(S.land&&!S.landedHere)items.push([S.land.o.position,'#5dffa8',LEVELS[S.lvl].home.planet,1]);
   if(S.mother)items.push([S.mother.o.position,'#6fb8ff','Nave nodriza',1]);
   if(S.citadel)items.push([S.citadel.o.position,'#7fd4ff',S.citadel.mc.name,1]);
+  if(S.misObj)items.push([S.misObj.o.position,'#ff5070','Misión',1]);
   if(S.site)items.push([S.site.o.position,'#c58bff',EXPLORE[S.lvl].n,1]);
   if(S.rival)items.push([S.rival.o.position,'#ff4d6d','Enemigo · '+S.rival.mc.name,1]);
   {const rp=routeTarget();if(rp){const it=items.find(i=>i[0]===rp);if(it){it[1]='#ffd23f';it[2]='RUMBO · '+it[2];}}}
@@ -4352,7 +4492,7 @@ function update(dt){const L=LEVELS[S.lvl];S.time+=dt;const T=S.time;const playin
   {const moOK=!!(S.mother&&!S.mother.missed&&!S.mother.leaving&&!(S.mother.cool>0)&&S.state==='play'&&S.mother.dist<420);const rvOK=!S.flyMother&&!moOK&&!!(S.rival&&S.rival.alive&&S.state==='play'&&S.rival.dist<300);
   const ctOK=!!(S.flyMother&&S.citadel&&S.state==='play'&&S.citadel.dist<1150);
   setDockUI(ctOK||(S.flyMother?S.state==='play':moOK||rvOK),ctOK?'cit':rvOK?'rival':'mo');}
-  citadelUpdate(dt,spd,playing);
+  citadelUpdate(dt,spd,playing);misUpdate(dt,spd,playing);
   if(S.state==='dock'){if(S.cdock)citDockUpdate(dt);else updateDock(dt);}
   if(S.state==='orbit')updateOrbit(dt);
   if(S.state==='landing')updatePortLanding(dt);
