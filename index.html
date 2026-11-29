@@ -280,6 +280,9 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
 .wact{display:none;position:absolute;right:max(16px,env(safe-area-inset-right,0px));width:84px;height:56px;pointer-events:auto;font-size:11px}
 #touch.walk .wact{display:block}#tPunch{bottom:calc(env(safe-area-inset-bottom,0px) + 176px)}#tKick{bottom:calc(env(safe-area-inset-bottom,0px) + 240px)}#tHop{bottom:calc(env(safe-area-inset-bottom,0px) + 18px);height:84px}
 #touch.walk.noHop #tHop{display:none}
+#touch.drive #tPunch,#touch.drive #tKick{display:none}
+body:has(#touch.walk:not([hidden])) #cityUI .hgBottom{align-items:center!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)!important}
+body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:14px}
 .bubble{position:relative}
 .bubble .x{position:absolute;top:4px;right:8px;background:none;border:0;color:var(--dim);font-size:20px;cursor:pointer;pointer-events:auto;line-height:1}
 .pilots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:100%}
@@ -2063,7 +2066,7 @@ function enterCitadel(){const c=S.citadel;const MC=c?c.mc:citMC();ship.visible=f
   CT=buildCity(MC);CT.fromCitadel=true;CT.mcName=MC.name;citadelHangar(CT,MC);citadelInterior(CT,MC);citArriveStart(CT);
   $('cyEye').textContent=MC.cls+' · '+LEVELS[S.lvl].name;$('cyTitle').textContent=MC.name;
   $('cyHint').textContent='Bajaste en el hangar de nodrizas. Cruza la puerta gigante: hay una nave de paseo, torres con elevador y miradores al universo. '+(isTouch?'Camina con el joystick por la ciudad.':'Camina con WASD y pulsa E para hablar, jugar o comprar.');
-  $('cyCard').hidden=true;$('cyAct').hidden=true;$('cyGame').hidden=true;$('cyShop').hidden=true;cryUI();$('cityUI').hidden=!!CT.arrive;$('cyArr').hidden=!CT.arrive;$('touch').hidden=!isTouch;
+  $('cyCard').hidden=true;$('cyAct').hidden=true;$('cyGame').hidden=true;$('cyShop').hidden=true;cryUI();$('cityUI').hidden=!!CT.arrive;$('cyArr').hidden=!CT.arrive;$('touch').classList.add('walk');$('touch').classList.remove('drive');$('joyhint').textContent='Arrastra para caminar';$('tView').hidden=true;$('touch').hidden=!isTouch||!!CT.arrive;
   hgCam.position.copy(CT.camPos);hgCam.lookAt(CT.look);fadeFlash();if(actx)musicMuffle(false);if(!CT.arrive)say('Bienvenido a la '+MC.name+'. Tu nave nodriza quedó en el gran hangar.');}
 function citadelHangar(G,MC){const sc=G.sc,gl=MC.glow;const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.6,roughness:.45,flatShading:true},o));
   /* vaciar la zona del hangar (detrás del puerto) */
@@ -2234,8 +2237,8 @@ function citNear(G,pv){if(G.drive)return 'veh';const T=G.inTower;if(T&&Math.hypo
   if(G.veh&&Math.hypot(pv.x-G.veh.g.position.x,pv.z-G.veh.g.position.z)<5.5)return 'veh';
   for(let i=0;i<G.wins.length;i++){const w=G.wins[i];if(Math.hypot(pv.x-w.x,pv.z-w.z)<26)return 'mir'+i;}return null;}
 function citAction(n){const G=CT,pv=G.pilot;
-  if(n==='veh'){if(G.drive){G.drive=false;G.alt=1.6;pv.w.g.visible=true;const V=G.veh;let px=pv.x+3.5,pz=pv.z;pv.x=px;pv.z=pz;G.px=px;G.pz=pz;citCollide(G,pv,.5,false);G.px=pv.x;G.pz=pv.z;V.g.position.set(V.g.position.x,1.6,V.g.position.z);V.g.rotation.z=0;$('touch').classList.remove('drive');$('tHop').textContent=$('tHop').dataset.t0||$('tHop').textContent;$('tCrouch').textContent='AGACHAR';msg('Te bajaste de la nave','#ffd23f',1.4);}
-    else{G.drive=true;G.alt=3;pv.y=0;pv.w.g.visible=false;pv.x=G.veh.g.position.x;pv.z=G.veh.g.position.z;G.px=pv.x;G.pz=pv.z;$('touch').classList.add('drive');{const b=$('tHop');if(!b.dataset.t0)b.dataset.t0=b.textContent;b.textContent='SUBIR';$('tCrouch').textContent='BAJAR';}if(actx&&!S.muted)tone('sawtooth',160,420,.5,.05);
+  if(n==='veh'){if(G.drive){G.drive=false;G.alt=1.6;pv.w.g.visible=true;const V=G.veh;let px=pv.x+3.5,pz=pv.z;pv.x=px;pv.z=pz;G.px=px;G.pz=pz;citCollide(G,pv,.5,false);G.px=pv.x;G.pz=pv.z;V.g.position.set(V.g.position.x,1.6,V.g.position.z);V.g.rotation.z=0;$('touch').classList.remove('drive');$('joyhint').textContent='Arrastra para caminar';$('tHop').textContent=$('tHop').dataset.t0||$('tHop').textContent;$('tCrouch').textContent='AGACHAR';msg('Te bajaste de la nave','#ffd23f',1.4);}
+    else{G.drive=true;G.alt=3;pv.y=0;pv.w.g.visible=false;pv.x=G.veh.g.position.x;pv.z=G.veh.g.position.z;G.px=pv.x;G.pz=pv.z;$('touch').classList.add('drive');$('joyhint').textContent='Arrastra para volar';{const b=$('tHop');if(!b.dataset.t0)b.dataset.t0=b.textContent;b.textContent='SUBIR';$('tCrouch').textContent='BAJAR';}if(actx&&!S.muted)tone('sawtooth',160,420,.5,.05);
       msg(isTouch?'Joystick para volar · SUBIR / BAJAR para la altura':'WASD para volar · Espacio sube, Shift baja · E para bajarte','#ffd23f',3.2);say('Nave de paseo lista. Recorre toda la ciudadela.');}
     G.near=null;cyNearUI();return true;}
   if(n==='elev'){const T=G.inTower;if(!T)return true;let f=Math.round((pv.y||0)/T.FH)+1;if(f>=T.NF)f=0;pv.y=f*T.FH;if(actx&&!S.muted)tone('sine',300+f*120,500+f*120,.25,.05);msg(T.name+' · '+(f===0?'Planta baja':'Piso '+f),'#7fd4ff',1.6);G.near=null;cyNearUI();return true;}
@@ -2260,7 +2263,7 @@ function citArriveUpdate(G,dt){const A=G.arrive,S0=G.myShip;A.t+=dt;const t=A.t,
   /* 4) cierra el portón y bajas */
   if(t>10.4){const c=sm((t-10.4)/2.2);for(const d of G.gate)d.o.position.x=d.sd*(22.5+44*(1-c));}
   if(t>11){if(!A.out){A.out=1;G.pilot.w.g.visible=true;if(G.myLbl)G.myLbl.visible=true;}}
-  if(t>12.6){for(const d of G.gate)d.o.position.x=d.sd*22.5;for(const l of G.padLights)l.material.opacity=.6;G.arrive=null;$('cityUI').hidden=false;$('cyArr').hidden=true;
+  if(t>12.6){for(const d of G.gate)d.o.position.x=d.sd*22.5;for(const l of G.padLights)l.material.opacity=.6;G.arrive=null;$('cityUI').hidden=false;$('cyArr').hidden=true;$('touch').hidden=!isTouch;
     say('Bienvenido a la '+G.mcName+'. Tu nave nodriza quedó en el gran hangar.');}}
 function citArriveCam(G,dt){const A=G.arrive,t=A.t,S0=G.myShip,k=Math.min(1,dt*2.2);
   if(t<2.6){cyTmp.set(-34,20,150);G.camPos.lerp(cyTmp,k*.6);G.look.lerp(cyTmp.set(0,34,212),k);}
@@ -2272,7 +2275,7 @@ function citCam(G,pv,dt){if(G.arrive){citArriveUpdate(G,dt);if(G.arrive)citArriv
   if(G.drive){const hi=clamp((G.alt-3)/60,0,1);cyTmp.set(pv.x,G.alt+8+hi*14,pv.z+22+hi*16);G.camPos.lerp(cyTmp,Math.min(1,dt*3));G.look.lerp(cyTmp.set(pv.x,G.alt-hi*6,pv.z-12),Math.min(1,dt*4));return true;}
   if(G.inTower){const y=pv.y||0;cyTmp.set(pv.x,y+5.2,pv.z+10);G.camPos.lerp(cyTmp,Math.min(1,dt*5));G.look.lerp(cyTmp.set(pv.x,y+1.6,pv.z-6),Math.min(1,dt*6));return true;}
   return false;}
-function exitCitadel(){citDoorsClose();$('cyArr').hidden=true;if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;$('touch').classList.remove('drive');if($('tHop').dataset.t0)$('tHop').textContent=$('tHop').dataset.t0;$('tCrouch').textContent='AGACHAR';touchRise=false;
+function exitCitadel(){citDoorsClose();$('cyArr').hidden=true;$('touch').classList.remove('walk');$('joyhint').textContent='Arrastra aquí para volar';$('tView').hidden=!S.flyMother;if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;$('touch').classList.remove('drive');if($('tHop').dataset.t0)$('tHop').textContent=$('tHop').dataset.t0;$('tCrouch').textContent='AGACHAR';touchRise=false;
   {const c=S.citadel;if(c){const sd=Math.random()<.5?-1:1;c.o.position.set(sd*620,-40,260);c.o.rotation.y=sd>0?Math.PI/2+.5:-Math.PI/2-.5;c.told=true;c.dist=c.o.position.length();}}
   $('hud').hidden=false;$('touch').hidden=!isTouch;ship.visible=true;ship.up.set(0,1,0);ship.scale.setScalar(SHIPSC);ship.rotation.set(0,0,0);ship.position.set(0,0,0);P.x=0;P.y=1;P.vx=P.vy=0;
   S.camBlend=60;S.inv=2;S.state='play';fadeFlash();musicMuffle(false);msg('Despegando de la ciudadela','var(--accent)',2);updHud();}
