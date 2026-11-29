@@ -269,8 +269,12 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
 #cyArr{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,22,.72);color:var(--ink);white-space:nowrap}
 #cyArr b{font:700 14px var(--f-disp);letter-spacing:.06em}
 #misHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);z-index:5;pointer-events:none;text-align:center;width:max-content;max-width:min(560px,calc(100vw - 32px));font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:#ffd0d8;background:rgba(40,6,14,.62);border:1px solid rgba(255,80,110,.55);border-radius:8px;padding:4px 8px;text-wrap:balance}
-@media (max-width:640px){#misHud{top:calc(env(safe-area-inset-top,0px) + 138px);font-size:11px}}
+@media (max-width:640px){#misHud{top:calc(env(safe-area-inset-top,0px) + 140px);font-size:11px;left:auto;right:max(12px,env(safe-area-inset-right,0px));transform:none;text-align:right;max-width:calc(100vw - 132px)}}
 #misHud.lock{color:#ffe7a8;background:rgba(40,30,6,.62);border-color:rgba(255,210,63,.55)}
+#enemyComm{top:calc(env(safe-area-inset-top,0px) + 6px)!important;left:50%;right:auto!important;transform:translateX(-50%);width:min(520px,calc(100% - 24px))!important;z-index:12;padding:6px 10px!important;gap:8px!important;animation:none!important}
+#enemyComm img{width:44px!important;height:44px!important}
+#enemyComm p{font-size:12px!important;line-height:1.3!important;margin:0}
+#enemyComm b{font-size:14px!important}
 #enemyComm.friend{background:rgba(4,18,30,.88);border-color:#4fc8ff;box-shadow:0 0 22px rgba(80,180,255,.35)}
 #enemyComm.friend .lbl{color:#7fd4ff}
 #capPanel{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.72);padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -1369,7 +1373,7 @@ if(hasSpeech){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',p
 let speechReady=false,subTimer=null,speakTimer=null,keepAlive=null;
 function unlockSpeech(){if(speechReady||!hasSpeech)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='es-MX';speechSynthesis.speak(u);speechSynthesis.resume();speechReady=true;pickVoice();}catch(e){}}
 for(const ev of ['pointerdown','touchend','keydown','click'])addEventListener(ev,unlockSpeech,{capture:true,passive:true});
-function subtitle(text,who){$('subWho').textContent=who||'Voz';$('subTxt').textContent=text;$('sub').classList.add('on');if(subTimer)clearTimeout(subTimer);subTimer=setTimeout(()=>$('sub').classList.remove('on'),Math.max(2600,text.length*70));}
+function subtitle(text,who){if(!$('hud').hidden){$('sub').classList.remove('on');return;}$('subWho').textContent=who||'Voz';$('subTxt').textContent=text;$('sub').classList.add('on');if(subTimer)clearTimeout(subTimer);subTimer=setTimeout(()=>$('sub').classList.remove('on'),Math.max(2600,text.length*70));}
 /* Voces grabadas: se reproducen como audio normal, así suenan en cualquier teléfono. */
 let VOX={},VOXEN={};const voxBuf={};let LANG='es';try{if(localStorage.getItem('hde_lang')==='en')LANG='en';}catch(e){}
 /* las voces grabadas viven en archivos aparte para que la página cargue rápido en el teléfono */
@@ -2081,7 +2085,7 @@ function misLine(a){if(!a)return '';const away=a.gal!==S.lvl;if(away)return a.ti
   if(a.type==='caza')return a.title+' · '+(a.prog|0)+'/'+a.goal+' cazas';if(a.type==='territorio')return a.title+' · '+Math.min(100,Math.round(a.prog/a.goal*100))+'%';return a.title+' · '+(a.prog|0)+'/'+a.goal+' reactores';}
 function misHudUpd(){const el=$('misHud');if(!el)return;const a=capState.act;let t='';
   if(a)t='MISIÓN · '+misLine(a)+(S.misObj&&a.gal===S.lvl?' · '+(S.misObj.dist/130).toFixed(1)+' km':'');
-  else if(!capDone(S.lvl))t='El '+capTitle(S.lvl).toLowerCase().replace(/^capitana/,'la capitana').replace(/^capitán/,'capitán')+' de la '+citNameOf(S.lvl)+' te espera con una misión';
+  else if(!capDone(S.lvl)){const c=capFor(S.lvl);t=(c.rank==='Capitana'?'La capitana ':'El capitán ')+c.name+' te espera en la '+citNameOf(S.lvl)+' con una misión';}
   el.textContent=t;el.hidden=!t;el.classList.toggle('lock',!a&&!capDone(S.lvl));}
 function capComm(txt,sec,l){const c=capFor(l==null?S.lvl:l);$('ecImg').src=c.p.img;$('ecName').textContent=c.rank+' '+c.name;$('ecFac').textContent='Transmisión · '+citNameOf(l==null?S.lvl:l);$('ecTxt').textContent=txt;
   const e=$('enemyComm');e.classList.add('friend');e.hidden=false;ecT=sec||6;}
