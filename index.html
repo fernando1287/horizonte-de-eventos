@@ -241,6 +241,30 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
 .actbtn{pointer-events:auto;border-radius:999px;padding:18px 26px;font-size:16px;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent);animation:beacon 1.2s ease-in-out infinite}
 .actbtn:disabled{opacity:.45;animation:none;cursor:not-allowed}
 #touch.walk .tbtns{display:none}
+#pilotView{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#16264a 0%,#070b18 60%,#03040a 100%);padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:8px;overflow:hidden}
+#pilotView .pvTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#pilotView .pvFac{font:600 11px var(--f-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+#pilotView .pvStage{position:relative;flex:1 1 auto;min-height:0;display:flex;align-items:flex-end;justify-content:center;touch-action:none;cursor:grab;user-select:none}
+#pilotView .pvStage:active{cursor:grabbing}
+#pilotView .pvGlow{position:absolute;left:50%;top:50%;width:min(70vh,90vw);height:min(70vh,90vw);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,var(--pvc,#4f8dff) 0%,transparent 62%);opacity:.28;pointer-events:none}
+#pilotView .pvFloor{position:absolute;left:50%;bottom:2%;width:min(46vh,70vw);height:7%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(120,180,255,.45),transparent 70%);box-shadow:0 0 40px rgba(80,160,255,.35);pointer-events:none}
+#pilotView #pvImg{position:relative;height:100%;max-height:100%;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));transform-origin:50% 100%;animation:pvBreath 3.2s ease-in-out infinite;pointer-events:none}
+#pilotView.walking #pvImg{animation:pvStep .5s ease-in-out infinite}
+#pilotView #pvImg.flip{scale:-1 1}
+@keyframes pvBreath{50%{transform:translateY(-1.2%) scaleY(1.012)}}
+@keyframes pvStep{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-3%) rotate(1.2deg)}}
+#pilotView .pvArr{position:absolute;top:45%;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(8,14,30,.7);color:var(--ink);font-size:18px;cursor:pointer}
+#pilotView .pvArr.l{left:0}#pilotView .pvArr.r{right:0}
+#pilotView .pvSide{position:absolute;top:4px;left:50%;transform:translateX(-50%);font:600 12px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#bfe0ff;background:rgba(8,14,30,.65);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+#pilotView .pvInfo{display:flex;flex-direction:column;gap:8px;width:min(720px,100%);margin:0 auto}
+#pilotView .pvName{display:flex;align-items:center;gap:12px}#pilotView .pvName h2{margin:0;font-size:clamp(22px,4vw,32px)}
+#pilotView #pvFace{width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid var(--pvc,#4f8dff)}
+#pilotView .pvRow,#pilotView .pvViews,#pilotView .pvOut,#pilotView .pvCtl{display:flex;flex-wrap:wrap;gap:6px}
+#pilotView .pvTag{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(93,255,168,.12);color:#8dffc0;border:1px solid rgba(93,255,168,.35)}#pilotView .pvTag.dim{background:transparent;color:var(--dim);border-color:var(--line)}
+#pilotView .pvViews button,#pilotView .pvOut button{font:inherit;font-size:12px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;cursor:pointer}
+#pilotView .pvViews button.on,#pilotView .pvOut button.on,#pilotView .pvCtl button.on{border-color:var(--pvc,#4f8dff);box-shadow:0 0 0 1px var(--pvc,#4f8dff) inset}
+#pilotView .pvGo .btn{width:100%;font-size:16px;padding:14px}
+@media (max-height:560px){#pilotView .pvViews{display:none}#pilotView #pvFace{display:none}}
 #rearWarn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px;border-radius:12px;border:1px solid #ff4d6d;background:rgba(40,4,12,.78);color:#ffd0d8;pointer-events:none;animation:rearBlink .6s steps(2) infinite;text-align:center}
 #rearWarn b{font:700 15px var(--f-disp);letter-spacing:.1em;color:#ff4d6d}#rearWarn span{font-size:11px}
 @keyframes rearBlink{50%{border-color:transparent}}
@@ -622,6 +646,24 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
     <p class="facTxt" id="facTxt"></p>
     <div class="pilots" id="pilots"></div>
     <div class="btns"><button class="btn" id="pilotGo">Ir al hangar</button><button class="btn ghost" id="pilotBack">Volver</button></div>
+  </div>
+</div>
+
+<div id="pilotView" hidden role="dialog" aria-label="Tu piloto">
+  <div class="pvTop"><button class="btn ghost" id="pvBack">← Cambiar piloto</button><div class="pvFac" id="pvFac"></div></div>
+  <div class="pvStage" id="pvStage">
+    <div class="pvGlow"></div><div class="pvFloor"></div>
+    <img id="pvImg" alt="">
+    <button class="pvArr l" id="pvL" aria-label="Girar a la izquierda">◀</button><button class="pvArr r" id="pvR" aria-label="Girar a la derecha">▶</button>
+    <div class="pvSide" id="pvSide">De frente</div>
+  </div>
+  <div class="pvInfo">
+    <div class="pvName"><img id="pvFace" alt=""><div><div class="eyebrow" id="pvFrom"></div><h2 id="pvN"></h2></div></div>
+    <div class="pvRow"><span class="pvTag" id="pvBonus"></span><span class="pvTag dim" id="pvProg"></span></div>
+    <div class="pvViews" id="pvViews"></div>
+    <div class="pvOut" id="pvOut"></div>
+    <div class="pvCtl"><button class="btn ghost sm" id="pvSpin">⟳ Girar solo</button><button class="btn ghost sm" id="pvWalk">🚶 Caminar</button></div>
+    <div class="pvGo"><button class="btn" id="pvGo">Llevar a este piloto · Ir al hangar</button></div>
   </div>
 </div>
 
@@ -3616,7 +3658,32 @@ function facUI(){for(const b of $('facPick').children){if(b.dataset&&b.dataset.f
 $('facPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FACTION=b.dataset.f;try{localStorage.setItem('hde_fac',FACTION);}catch(_){}applyFacShips();if(ship)setPlayerShip(S.shipIdx||0);facUI();pilotCards();if(actx&&!S.muted)tone('sine',400,700,.1,.05);
   say(FACTION==='umbra'?'Te uniste a la Dimensión Draco. La Alianza Estelar es tu enemiga.':'Te uniste a la Alianza Estelar. La Dimensión Draco es tu enemiga.');});
 $('pilots').addEventListener('click',e=>{const b=e.target.closest('.pcard');if(!b)return;const oc=e.target.closest&&e.target.closest('[data-o]');if(oc&&oc.dataset&&oc.dataset.o&&b.querySelectorAll){try{localStorage.setItem('hde_outfit_'+oc.dataset.s,oc.dataset.o);}catch(_){}for(const z of b.querySelectorAll('[data-o]'))z.classList.toggle('on',z===oc);}const i=+b.dataset.i;if(FACTION==='umbra'){savedPilotU=i;try{localStorage.setItem('hde_pilot_u',String(i));}catch(_){}}else{savedPilot=i;try{localStorage.setItem('hde_pilot',String(i));}catch(_){}}
-  for(const c of $('pilots').children)c.classList.toggle('sel',+c.dataset.i===i);if(actx&&!S.muted)tone('sine',500,800,.08,.05);});
+  for(const c of $('pilots').children)c.classList.toggle('sel',+c.dataset.i===i);if(actx&&!S.muted)tone('sine',500,800,.08,.05);if(!(oc&&oc.dataset&&oc.dataset.o))openPilotView(i);});
+const PV_ORDER=['front','right','back','left'],PV_N={front:'De frente',right:'Lado derecho',back:'De espaldas',left:'Lado izquierdo'};
+let PV={i:0,k:0,spin:null,walk:false,dragX:null,acc:0};
+function pvPilot(){return pilotList()[PV.i];}
+function pvRender(){const pl=pvPilot();if(!pl)return;const vw=pilotViews(pl),body=pilotBody(pl),img=$('pvImg');const side=PV_ORDER[((PV.k%4)+4)%4];
+  if(vw){img.src=vw[side];img.classList.remove('flip');}else{img.src=body||pl.img;img.classList.toggle('flip',(((PV.k%2)+2)%2)===1);}
+  $('pvSide').textContent=vw?PV_N[side]:(body?((((PV.k%2)+2)%2)?'Volteado':'De frente'):'Retrato');for(const b of $('pvViews').children)b.classList.toggle('on',b.dataset.v===side);
+  $('pvL').hidden=$('pvR').hidden=!vw&&!body;$('pvViews').hidden=!vw;}
+function openPilotView(i){PV.i=i;PV.k=0;const pl=pvPilot();if(!pl)return;const col='#'+new THREE.Color(pl.acc||0x4f8dff).getHexString();const v=$('pilotView');v.style.setProperty('--pvc',col);
+  $('pvN').textContent=pl.name;$('pvFrom').textContent=pl.from;$('pvFace').src=pl.img;$('pvBonus').textContent=pl.bonus;$('pvFac').textContent=FACTION==='umbra'?'Dimensión Draco':'Alianza Estelar';
+  const pr=readProf(FACTION,i);$('pvProg').textContent=pr&&(pr.max>0||pr.cry>0)?'Galaxia '+((pr.max|0)+1)+' · '+(pr.cry|0)+' cristales':'Nuevo · empieza de cero';
+  $('pvViews').innerHTML=PV_ORDER.map(s=>'<button type="button" data-v="'+s+'">'+PV_N[s]+'</button>').join('');
+  const o=$('pvOut');if(pl.outfits){const cur=pilotOutfit(pl);o.innerHTML=pl.outfits.map(x=>'<button type="button" data-o="'+x+'" class="'+(x===cur?'on':'')+'">'+OUTFIT_N[x]+'</button>').join('');o.hidden=false;}else{o.innerHTML='';o.hidden=true;}
+  pvStop();v.hidden=false;pvRender();}
+function pvStop(){if(PV.spin){clearInterval(PV.spin);PV.spin=null;}PV.walk=false;$('pilotView').classList.remove('walking');$('pvSpin').classList.remove('on');$('pvWalk').classList.remove('on');}
+function pvTurn(d){PV.k+=d;pvRender();}
+function closePilotView(){pvStop();$('pilotView').hidden=true;pilotCards();}
+$('pvBack').addEventListener('click',closePilotView);$('pvL').addEventListener('click',()=>pvTurn(-1));$('pvR').addEventListener('click',()=>pvTurn(1));
+$('pvViews').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PV.k=PV_ORDER.indexOf(b.dataset.v);pvRender();});
+$('pvOut').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pl=pvPilot();try{localStorage.setItem('hde_outfit_'+pilotSlug(pl),b.dataset.o);}catch(_){}for(const z of $('pvOut').children)z.classList.toggle('on',z===b);pvRender();if(actx&&!S.muted)tone('sine',600,900,.08,.05);});
+$('pvSpin').addEventListener('click',()=>{const on=!PV.spin;pvStop();if(on){PV.spin=setInterval(()=>pvTurn(1),700);$('pvSpin').classList.add('on');}});
+$('pvWalk').addEventListener('click',()=>{const on=!PV.walk;pvStop();if(on){PV.walk=true;$('pilotView').classList.add('walking');$('pvWalk').classList.add('on');PV.spin=setInterval(()=>pvTurn(1),1400);}});
+{const st=$('pvStage');st.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;PV.dragX=e.clientX;PV.acc=0;if(PV.spin)pvStop();try{st.setPointerCapture(e.pointerId);}catch(_){}});
+ st.addEventListener('pointermove',e=>{if(PV.dragX==null)return;PV.acc+=e.clientX-PV.dragX;PV.dragX=e.clientX;while(Math.abs(PV.acc)>70){const d=PV.acc>0?1:-1;PV.acc-=d*70;pvTurn(d);}});
+ for(const ev of ['pointerup','pointercancel'])st.addEventListener(ev,()=>{PV.dragX=null;});}
+$('pvGo').addEventListener('click',()=>{pvStop();$('pilotView').hidden=true;$('pilotGo').onclick();});
 $('pilotGo').onclick=()=>{$('pilotSel').hidden=true;loadProf(FACTION,selIdx());cryUI&&cryUI();renderMenu();startGame(pendingLvl==='cont'?maxReached:0);};$('pilotBack').onclick=()=>{$('pilotSel').hidden=true;$('menu').hidden=false;};
 
 /* ---------- ARENA: RING DE PELEA PROFESIONAL ---------- */
