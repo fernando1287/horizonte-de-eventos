@@ -1494,8 +1494,8 @@ function updHud(){const L=LEVELS[S.lvl];
 /* ---------- LEVEL SETUP ---------- */
 function rm(o){scene.remove(o.o);if(o.mat&&o.mat.dispose)o.mat.dispose();if(o.o.isSprite&&!o.o.userData.shared)o.o.material.dispose();if(o.geo)o.geo.dispose();}
 function clearList(list){for(const o of list)rm(o);return [];}
-function removeLand(){if(!S.land)return;scene.remove(S.land.o);if(S.land.m.material.map)S.land.m.material.map.dispose();S.land.m.material.dispose();S.land.label.material.map.dispose();S.land=null;S.landCool=14;S.autoBrake=false;setLandUI(null);$('orbitHud').hidden=true;}
-function clearWorld(){removeCitadel();removeMis();S.misSpawnT=(S.time||0)+4;S.citCool=S.flyMother?6:25;if(S.rival){scene.remove(S.rival.o);disposeScene(S.rival.o);S.rival=null;}S.rivalCool=45;if(S.site){disposeScene(S.site.o);scene.remove(S.site.o);S.site=null;}S.siteCool=14;setPodUI(false);shots=clearList(shots);missiles=clearList(missiles);bombs=clearList(bombs);ebul=clearList(ebul);enemies=clearList(enemies);rocks=clearList(rocks);mines=clearList(mines);pickups=clearList(pickups);flashes=clearList(flashes);shocks=clearList(shocks);bolts=clearList(bolts);
+function removeLand(){if(!S.land)return;if(S.land.sol){S.land.label.visible=true;S.land=null;S.autoBrake=false;setLandUI(null);$('orbitHud').hidden=true;return;}scene.remove(S.land.o);if(S.land.m.material.map)S.land.m.material.map.dispose();S.land.m.material.dispose();S.land.label.material.map.dispose();S.land=null;S.landCool=14;S.autoBrake=false;setLandUI(null);$('orbitHud').hidden=true;}
+function clearWorld(){removeCitadel();removeMis();S.misSpawnT=(S.time||0)+4;S.citCool=S.flyMother?6:25;if(S.rival){scene.remove(S.rival.o);disposeScene(S.rival.o);S.rival=null;}S.rivalCool=45;if(S.site){if(!S.site.sol){disposeScene(S.site.o);scene.remove(S.site.o);}S.site=null;}S.siteCool=14;setPodUI(false);shots=clearList(shots);missiles=clearList(missiles);bombs=clearList(bombs);ebul=clearList(ebul);enemies=clearList(enemies);rocks=clearList(rocks);mines=clearList(mines);pickups=clearList(pickups);flashes=clearList(flashes);shocks=clearList(shocks);bolts=clearList(bolts);
   if(S.boss){scene.remove(S.boss.o);S.boss=null;}if(S.bh){scene.remove(S.bh.o);S.bh=null;}removeLand();removeMother();vortices=[];S.dock=null;S.chill=S.poison=S.ink=0;S.orbit=null;S.landPath=null;beam.visible=false;sparks.clear();puffs.clear();}
 function setupLevel(i){const L=LEVELS[i];if(S.lvl!=null&&S.lvl!==i&&S.state!=='menu')S.prevLvl=S.lvl;S.lvl=i;clearWorld();
   planets=clearList(planets);for(const b of bigstars){scene.remove(b.core);b.core.material.dispose();}bigstars=clearList(bigstars);
@@ -1505,7 +1505,7 @@ function setupLevel(i){const L=LEVELS[i];if(S.lvl!=null&&S.lvl!==i&&S.state!=='m
   scene.fog.color.set(L.fog);ambient.color.set(L.amb);sunLight.color.set(L.sun);rimLight.color.set(L.glow);
   document.documentElement.style.setProperty('--accent',L.accent);streakMat.color.set(L.accent);
   S.kills=0;S.bossDone=false;S.spawnT=2.5;S.astT=0;S.hazT=4;S.planetT=22;S.starT=1;S.landedHere=false;S.landSpawns=0;S.thr=1;S.landCool=8;S.autoBrake=false;S.motherCool=3;
-  spawnPlanet(-650,1);spawnPlanet(-1150,2);for(let k=0;k<3;k++)spawnPlanet(null,k+3,true);
+  if(i===0){solInit();sunSprite.visible=false;}else{solDispose();spawnPlanet(-650,1);spawnPlanet(-1150,2);for(let k=0;k<3;k++)spawnPlanet(null,k+3,true);}
   for(const c of clouds){scene.remove(c.o);c.o.material.dispose();}clouds=[];for(let k=0;k<4;k++)spawnCloud();FLY.yr=FLY.pr=0;S.fieldT=R(9,14);S.cloudT=6;
   hud.lvl.textContent=String(i+1).padStart(2,'0');hud.cat.textContent=L.cat;hud.name.textContent=L.name;updHud();}
 
@@ -1571,7 +1571,86 @@ function buildEarth(r){const T=earthTex();if(!T||typeof THREE.ShaderMaterial==='
   const dots=new THREE.Group();for(const [n,la,lo] of EARTH_CITIES){const p=latLon(la,lo,r*1.004);const d=glowSprite(n==='Ciudad de México'?0x5dffa8:0xffd27a,r*(n==='Ciudad de México'?.09:.05),1);d.position.copy(p);dots.add(d);
     const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(n.toUpperCase(),n==='Ciudad de México'?'#5dffa8':'#ffe6b0'),transparent:true,depthWrite:false,fog:false}));lb.scale.set(r*.62,r*.078,1);lb.position.copy(latLon(la,lo,r*1.03));lb.center.set(.5,-.2);lb.userData.lbl=1;dots.add(lb);}
   return {m,cl,halo,dots,sun};}
-function spawnLandPlanet(){const L=LEVELS[S.lvl],H=L.home,p=L.planets[0],r=30;const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+const SOL_LIM=3300;let SOL=null,SOL_EX=null;
+function exCfg(l){return (l===S.lvl&&SOL_EX)||EXPLORE[l];}
+function exMk(base,o){return Object.assign({},EXPLORE[base],o);}
+const SOLB=[
+ {n:'Mercurio',r:13,R:700,pal:['#9a8f86','#5a524c','#c8bcb0'],c:'#c8bcb0',cfg:()=>exMk(8,{n:'Mercurio',k:'Planeta rocoso',g:3.7,gr:'#8a8078',lo:'#4a443e',rk:'#6a625a',sun:0xfff4e0,bp:['#ffe080','#ff9020','#ffffff'],bs:170,d:'El planeta más cercano al Sol: cráteres y un Sol gigante en el cielo.'})},
+ {n:'Venus',r:27,R:1050,pal:['#e8c890','#a07840','#fff0c8'],c:'#f0d08a',cfg:()=>exMk(4,{n:'Venus',k:'Planeta de nubes ácidas',g:3.2,gr:'#a07840',lo:'#5a3a1a',rk:'#806030',sky:'#b07830',hz:'#d0a050',sun:0xffe0a0,bp:['#fff4d0','#e0c080','#ffffff'],bs:30,d:'Nubes amarillas, calor extremo y volcanes por todos lados.'})},
+ {n:'Tierra',earth:true,r:30,R:1450,c:'#4a9aff',moons:[{n:'Luna',r:8,d:78,T:260,col:'#b8b8be',cfg:()=>Object.assign({},EXPLORE[0])}]},
+ {n:'Marte',r:17,R:1900,pal:['#c86a3c','#7a321a','#e8a070'],c:'#ff7a48',cfg:()=>exMk(2,{n:'Marte',k:'Planeta rojo',g:3.7,d:'Arena roja, cañones enormes y cielo color naranja.'}),
+   moons:[{n:'Fobos',r:3.2,d:70,T:90,col:'#8a7a6a',cfg:()=>exMk(1,{n:'Fobos',k:'Luna de Marte',d:'Una piedra gigante que gira alrededor de Marte.'})},{n:'Deimos',r:2.6,d:100,T:150,col:'#9a8a78',cfg:()=>exMk(1,{n:'Deimos',k:'Luna de Marte'})}]},
+ {n:'Júpiter',r:120,R:2900,pal:['#d8b890','#a0704a','#f0e0c8'],c:'#e0b88a',cfg:()=>exMk(14,{n:'Júpiter',k:'Gigante de gas',g:2.4,gr:'#c8a070',lo:'#8a5a34',rk:'#e0c090',sky:'#a07040',hz:'#c89060',sun:0xffe8c8,bp:['#c84a2a','#8a2a1a','#ffd0a0'],bs:60,d:'Una isla flotante entre las nubes de Júpiter, con tormentas y la Gran Mancha Roja.'}),
+   moons:[{n:'Ío',r:8,d:190,T:200,col:'#e8d050',cfg:()=>exMk(4,{n:'Ío',k:'Luna volcánica de Júpiter',d:'La luna con más volcanes del sistema solar.'})},{n:'Europa',r:7,d:240,T:300,col:'#e8e0d0',cfg:()=>exMk(3,{n:'Europa',k:'Luna helada de Júpiter',g:1.3,gr:'#e8e0d0',lo:'#a89070',rk:'#f0e8dc',sky:'#060f24',hz:null,lava:false,sun:0xe8f4ff,bp:['#e0b890','#a0704a','#ffffff'],bs:140,d:'Hielo rayado y un océano escondido debajo.'})},
+     {n:'Ganímedes',r:10,d:300,T:420,col:'#9a9088',cfg:()=>exMk(8,{n:'Ganímedes',k:'Luna de Júpiter',bp:['#e0b890','#a0704a','#ffffff'],bs:150,d:'La luna más grande del sistema solar.'})},{n:'Calisto',r:9,d:360,T:560,col:'#6a6058',cfg:()=>exMk(8,{n:'Calisto',k:'Luna de Júpiter',gr:'#5a524a',lo:'#2a2622',rk:'#4a443e',bp:['#e0b890','#a0704a','#ffffff'],bs:120})}]},
+ {n:'Saturno',r:100,R:3900,ring:true,pal:['#e8d4a0','#b09060','#fff4d0'],c:'#f0dc9a',cfg:()=>exMk(5,{n:'Saturno',k:'Gigante de anillos',g:2.0,gr:'#d8c088',lo:'#a08850',rk:'#f0dca8',sky:'#7a6a40',hz:'#b8a070',bp:['#f0e0b0','#a08850','#ffffff'],bs:120,d:'Una plataforma flotante con los anillos cruzando el cielo.'}),
+   moons:[{n:'Titán',r:10,d:250,T:380,col:'#e0a050',cfg:()=>exMk(7,{n:'Titán',k:'Luna de Saturno',gr:'#a07030',lo:'#5a3a14',rk:'#8a6028',sky:'#c08030',hz:'#d8a050',bp:['#f0e0b0','#a08850','#ffffff'],bs:90,d:'Niebla naranja y lagos de metano.'})},{n:'Encélado',r:5,d:190,T:240,col:'#f4f8ff',cfg:()=>exMk(3,{n:'Encélado',k:'Luna de hielo',g:1.1,gr:'#eef4fa',lo:'#a8c0d8',rk:'#ffffff',sky:'#040a18',bp:['#f0e0b0','#a08850','#ffffff'],bs:160,d:'Hielo blanquísimo y géiseres de agua.'})}]},
+ {n:'Urano',r:58,R:4900,ring:'thin',pal:['#9fe0e8','#5aa8b8','#d8f8ff'],c:'#8ee8f0',cfg:()=>exMk(12,{n:'Urano',k:'Gigante de hielo',gr:'#a8e4ec',lo:'#5aa0b0',rk:'#d0f4ff',sky:'#0a2a34',hz:'#4a8a98',bp:['#ffffff','#a0e0ff','#ffffff'],bs:20,d:'Un gigante de hielo que gira acostado.'}),
+   moons:[{n:'Titania',r:6,d:120,T:300,col:'#b0a8a0',cfg:()=>exMk(8,{n:'Titania',k:'Luna de Urano',bp:['#a0f0ff','#5aa8b8','#ffffff'],bs:110})}]},
+ {n:'Neptuno',r:56,R:5800,pal:['#3a6ae0','#1a3080','#90b8ff'],c:'#5a88ff',cfg:()=>exMk(14,{n:'Neptuno',k:'Gigante de hielo',gr:'#3a5ab0',lo:'#1a2a60',rk:'#6a8ae0',sky:'#0a1440',hz:'#1a3070',sun:0xc8d8ff,bp:['#a0c0ff','#2a4ab0','#ffffff'],bs:20,d:'El planeta de los vientos más fuertes, azul profundo.'}),
+   moons:[{n:'Tritón',r:7,d:120,T:280,col:'#d8c8c0',cfg:()=>exMk(12,{n:'Tritón',k:'Luna de Neptuno',gr:'#e0d0c8',lo:'#9a8a88',rk:'#f0e4dc',sky:'#040814',hz:null,bp:['#5a88ff','#1a3080','#a0c0ff'],bs:150,d:'Géiseres de hielo y Neptuno enorme en el cielo.'})}]},
+ {n:'Plutón',r:10,R:6600,pal:['#d8c8b0','#8a7058','#fff0e0'],c:'#e0c8b0',cfg:()=>exMk(12,{n:'Plutón',k:'Planeta enano helado',g:1.0,gr:'#e0d0bc',lo:'#8a7a68',rk:'#c8b8a4',sky:'#000000',hz:null,sun:0xc8c8d8,bp:['#c8b8a8','#6a5a4a','#ffffff'],bs:50,d:'Muy lejos del Sol: hielo, montañas y un corazón blanco.'}),
+   moons:[{n:'Caronte',r:5,d:55,T:160,col:'#9a9088',cfg:()=>exMk(8,{n:'Caronte',k:'Luna de Plutón',bp:['#e0d0bc','#8a7a68','#ffffff'],bs:120})}]}];
+const SOL_SUN_R=240,SOL_CIT=new THREE.Vector3(Math.sin(2.3)*7500,260,Math.cos(2.3)*7500);
+function solLabel(t,col,w){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex(t,col),transparent:true,depthWrite:false,fog:false}));s.scale.set(w,w/8,1);return s;}
+function solBodyMesh(r,pal){const m=new THREE.Mesh(geo('pl',()=>new THREE.SphereGeometry(1,48,32)),new THREE.MeshStandardMaterial({map:planetTex(pal),roughness:1,metalness:0,fog:false}));m.scale.setScalar(r);return m;}
+function solInit(){solDispose();const root=new THREE.Group();scene.add(root);SOL={root,t:0,bodies:[],sites:[]};
+  /* el Sol */
+  {const g=new THREE.Group();const core=new THREE.Mesh(new THREE.SphereGeometry(SOL_SUN_R,48,32),new THREE.MeshBasicMaterial({color:0xffd060,fog:false}));g.add(core);
+   g.add(glowSprite(0xfff0b0,SOL_SUN_R*2.6,1));g.add(glowSprite(0xffa030,SOL_SUN_R*5.5,.75));const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:FLARE,color:0xffe0a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));fl.scale.set(SOL_SUN_R*9,SOL_SUN_R*9,1);g.add(fl);
+   const lb=solLabel('SOL','#ffd23f',150);lb.position.y=SOL_SUN_R*1.35;g.add(lb);scene.add(g);SOL.sun={g,core,lb,r:SOL_SUN_R,local:new THREE.Vector3(),n:'Sol'};}
+  /* planetas */
+  SOLB.forEach((B,i)=>{let g,lp=null,mesh;const a0=(i*2.39+.6)%(Math.PI*2),T=1800*Math.pow(B.R/1450,1.5);
+    if(B.earth){spawnLandPlanet(true);lp=S.land;lp.sol=true;lp.name='la Tierra';g=lp.o;mesh=lp.m;}
+    else{g=new THREE.Group();mesh=solBodyMesh(B.r,B.pal);g.add(mesh);g.add(glowSprite(new THREE.Color(B.pal[2]).getHex(),B.r*2.7,.42));
+      if(B.ring){const rg=new THREE.Mesh(geo('ring',()=>new THREE.RingGeometry(1.35,2.3,96)),new THREE.MeshBasicMaterial({map:ringTex(B.pal),transparent:true,side:THREE.DoubleSide,depthWrite:false,fog:false,opacity:B.ring==='thin'?.35:.9}));rg.scale.setScalar(B.r);rg.rotation.x=B.ring==='thin'?-.2:-1.2;g.add(rg);}
+      scene.add(g);}
+    const lb=solLabel(B.n.toUpperCase(),B.c,Math.max(46,B.r*2.4));lb.position.y=B.r*1.5+9;g.add(lb);
+    const beacon=glowSprite(0xc58bff,Math.max(6,B.r*.3),0);beacon.position.y=B.r+4;g.add(beacon);
+    const body={B,g,mesh,lb,beacon,r:B.r,R:B.R,a0,T,lp,local:new THREE.Vector3(),moons:[],dist:1e9,site:null};
+    if(!B.earth)body.site={o:g,m:mesh,r:B.r,beacon,dist:1e9,told:false,sol:true,name:B.n,cfg:B.cfg(),body};
+    for(const M of (B.moons||[])){const mm=solBodyMesh(M.r,[M.col,new THREE.Color(M.col).multiplyScalar(.55).getStyle(),new THREE.Color(M.col).lerp(new THREE.Color('#ffffff'),.4).getStyle()]);
+      const mg=new THREE.Group();mg.add(mm);g.add(mg);const ml=solLabel(M.n.toUpperCase(),'#c8d0e0',Math.max(26,M.r*3));ml.position.y=M.r+7;mg.add(ml);const mb=glowSprite(0xc58bff,5,0);mb.position.y=M.r+3;mg.add(mb);
+      const mo={M,g:mg,mesh:mm,lb:ml,a:R(0,6.28),d:M.d,T:M.T,r:M.r,dist:1e9};mo.site={o:mg,m:mm,r:M.r,beacon:mb,dist:1e9,told:false,sol:true,name:M.n,cfg:M.cfg(),body:mo};body.moons.push(mo);}
+    SOL.bodies.push(body);if(B.earth)SOL.earth=body;});
+  /* colocar la nave cerca de la Tierra, mirando hacia el Sol */
+  solPlace(0);S.land=SOL.earth.lp;S.citCool=2;}
+function solPlace(when){const E=SOL.earth;solLocal(E);const u=new THREE.Vector3(E.local.x,0,E.local.z).normalize();const ang=Math.atan2(u.x,u.z)+.32;const uu=new THREE.Vector3(Math.sin(ang),0,Math.cos(ang));
+  const sp=E.local.clone().addScaledVector(uu,1000).add(new THREE.Vector3(0,70,0));const dir=new THREE.Vector3(E.local.x-sp.x,0,E.local.z-sp.z).normalize();
+  const th=Math.atan2(dir.x,-dir.z);SOL.root.quaternion.setFromAxisAngle(new THREE.Vector3(0,1,0),th);SOL.root.position.copy(sp).applyQuaternion(SOL.root.quaternion).multiplyScalar(-1);}
+function solShift(local,want){/* mueve todo el sistema para que el punto local quede en la posición deseada */SOL.root.updateMatrixWorld();const w=SOL.root.localToWorld(local.clone());SOL.root.position.add(want.clone().sub(w));}
+function solLocal(b){const a=b.a0+Math.PI*2*SOL.t/b.T;b.local.set(Math.cos(a)*b.R,Math.sin(a)*b.R*.03,Math.sin(a)*b.R);return b.local;}
+const _sw=new THREE.Vector3();
+function solPose(g,local,s0){_sw.copy(local);SOL.root.localToWorld(_sw);const d=_sw.length();if(d>SOL_LIM){g.position.copy(_sw).multiplyScalar(SOL_LIM/d);g.scale.setScalar(s0*SOL_LIM/d);}else{g.position.copy(_sw);g.scale.setScalar(s0);}g.quaternion.copy(SOL.root.quaternion);return d;}
+function solDispose(){if(!SOL)return;for(const b of SOL.bodies){if(b.lp){if(S.land===b.lp)S.land=null;}scene.remove(b.g);disposeScene(b.g);}scene.remove(SOL.sun.g);disposeScene(SOL.sun.g);scene.remove(SOL.root);
+  if(S.site&&S.site.sol)S.site=null;SOL=null;SOL_EX=null;}
+function solUpdate(dt,spd,playing){if(!SOL)return;const root=SOL.root;const moving=S.state==='play'||S.state==='intro';
+  if(moving){SOL.t+=dt;if(playing)root.position.z+=spd*.8*dt;}root.updateMatrixWorld();
+  /* Sol */
+  const sd=solPose(SOL.sun.g,SOL.sun.local,1);SOL.sun.dist=sd;sunLight.position.copy(SOL.sun.g.position).normalize().multiplyScalar(100);
+  SOL.sun.lb.visible=sd>SOL_SUN_R*2.2;{const bh=!!S.bh;if(SOL.sun.bh!==bh){SOL.sun.bh=bh;SOL.sun.core.material.color.setHex(bh?0x000000:0xffd060);SOL.sun.g.children[1].material.color.setHex(bh?0xff8a3c:0xfff0b0);SOL.sun.g.children[3].visible=!bh;SOL.sun.lb.material.map=labelTex(bh?'SOL · AGUJERO NEGRO':'SOL','#ffd23f');}}
+  let near=null,nd=1e9;
+  for(const b of SOL.bodies){solLocal(b);b.dist=solPose(b.g,b.local,1);if(!b.lp)b.mesh.rotation.y+=dt*.03;
+    b.lb.visible=b.dist<b.r*10+650&&b.dist>b.r*2.2;
+    for(const mo of b.moons){mo.a+=Math.PI*2*dt/mo.T*(moving?1:0);mo.g.position.set(Math.cos(mo.a)*mo.d,Math.sin(mo.a)*mo.d*.08,Math.sin(mo.a)*mo.d);mo.mesh.rotation.y+=dt*.05;}
+    if(b.moons.length){b.g.updateMatrixWorld();for(const mo of b.moons){_sw.set(0,0,0);mo.g.localToWorld(_sw);mo.dist=b.dist>SOL_LIM?b.dist:_sw.length();mo.lb.visible=mo.dist<mo.r*12+320&&mo.dist>mo.r*2;mo.site.dist=mo.dist;
+      if(mo.site&&mo.dist-mo.r<nd){nd=mo.dist-mo.r;near=mo.site;}}}
+    if(b.site){b.site.dist=b.dist;if(b.dist-b.r<nd){nd=b.dist-b.r;near=b.site;}}
+    if(b.lp){b.lp.dist=b.dist;}
+    /* no atravesar planetas */
+    if(playing&&b.dist<b.r*1.25+4&&b.dist<SOL_LIM){const w=b.g.position;root.position.addScaledVector(w.clone().normalize(),b.r*1.25+4-b.dist);}}
+  /* Sol: no atravesarlo (salvo la nave nodriza cuando es agujero negro) */
+  if(playing&&sd<SOL_SUN_R*1.3&&!(S.bh&&S.flyMother)){root.position.addScaledVector(SOL.sun.g.position.clone().normalize(),SOL_SUN_R*1.3-sd);S.shake=Math.max(S.shake,.4);if(!S.flyMother)hurt(2);}
+  /* Tierra siempre disponible para aterrizar */
+  if(!S.land&&S.state==='play'&&SOL.earth.lp){S.land=SOL.earth.lp;S.land.missed=false;S.land.label.visible=true;}
+  if(SOL.earth.dist>SOL.earth.r+700)S.landedHere=false;
+  /* lugar de exploración: el planeta o luna más cercano */
+  if(S.state==='play'){const cand=near&&nd<300?near:null;if(cand!==S.site&&(!S.site||S.site.sol)){if(S.site&&S.site.beacon)S.site.beacon.material.opacity=0;S.site=cand;if(cand){cand.told=false;msg(cand.name+' a la vista: puedes bajar en la cápsula','#c58bff',2.2);}}}
+  /* ciudadela fija en la orilla del sistema solar */
+  const c=S.citadel;if(c&&c.sol){const d=solPose(c.o,SOL_CIT,CIT_SC);c.o.quaternion.copy(root.quaternion).multiply(c.lq);c.dist=d;}
+  /* agujero negro: se abre en el Sol */
+  if(S.bh&&S.state==='play'){const d=solPose(S.bh.o,SOL.sun.local,9);S.bh.dist=d;S.bh.sol=true;}}
+function spawnLandPlanet(quiet){const L=LEVELS[S.lvl],H=L.home,p=L.planets[0],r=30;const g=new THREE.Group(),body=new THREE.Group();g.add(body);
   const E=S.lvl===0?buildEarth(r):null;let m;
   if(E){m=E.m;body.add(m,E.cl,E.dots);g.add(E.halo);}
   else{m=new THREE.Mesh(geo('pl',()=>new THREE.SphereGeometry(1,48,32)),new THREE.MeshStandardMaterial({map:habitableTex(p),roughness:1,metalness:0,fog:false}));m.scale.setScalar(r);body.add(m);}
@@ -1581,7 +1660,7 @@ function spawnLandPlanet(){const L=LEVELS[S.lvl],H=L.home,p=L.planets[0],r=30;co
   const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex('PUERTO ESPACIAL · '+H.planet.toUpperCase(),'#5dffa8'),transparent:true,depthWrite:false,fog:false}));label.scale.set(r*4,r*.5,1);label.position.y=r*1.6;g.add(label);
   const side=S.mother?-S.mother.side:(Math.random()<.5?-1:1);g.position.copy(farDir(side,980));scene.add(g);
   if(E){const v=latLon(19.43,-99.13);body.rotation.y=Math.atan2(-g.position.x,-g.position.z)-Math.atan2(v.x,v.z)+side*.35;}
-  S.land={o:g,m,body,port,atm,beacon,label,side,r,missed:false,E};msg('Planeta habitado a la vista: '+H.planet,'var(--good)',2.4);say('Planeta habitado a la vista. Frena para entrar en órbita.');}
+  S.land={o:g,m,body,port,atm,beacon,label,side,r,missed:false,E};if(!quiet){msg('Planeta habitado a la vista: '+H.planet,'var(--good)',2.4);say('Planeta habitado a la vista. Frena para entrar en órbita.');}}
 function spawnBigStar(){const L=LEVELS[S.lvl];const s=new THREE.Sprite(new THREE.SpriteMaterial({map:FLARE,color:pick([0xffffff,0xbfd8ff,0xfff0c0,new THREE.Color(L.accent).getHex()]),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
   const sc=R(8,22);s.scale.set(sc,sc,1);s.position.set(R(30,140)*(Math.random()<.5?-1:1),R(-50,70),-800);scene.add(s);
   const core=glowSprite(0xffffff,sc*.25,1);core.position.copy(s.position);scene.add(core);bigstars.push({o:s,core,tw:R(0,6)});}
@@ -1796,7 +1875,7 @@ function spawnBlackHole(){if(S.bh||S.state!=='play')return;if(!capCanLeave(S.lvl
   const tilt=new THREE.Group();tilt.rotation.x=-1.22;tilt.rotation.y=.12;const disk=new THREE.Mesh(geo('bhD',()=>new THREE.RingGeometry(13,44,128,1)),new THREE.MeshBasicMaterial({map:DISK,transparent:true,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));tilt.add(disk);g.add(tilt);
   g.add(new THREE.Mesh(geo('bhR',()=>new THREE.TorusGeometry(12.4,.45,8,72)),basic(0xffe6b8,{fog:false,transparent:true,blending:THREE.AdditiveBlending})));
   const halo=glowSprite(0xff8a3c,130,.5);halo.position.z=-14;g.add(halo);const halo2=glowSprite(new THREE.Color(LEVELS[S.lvl].accent),70,.45);halo2.position.z=-13;g.add(halo2);
-  g.position.copy(farDir(Math.random()<.5?-1:1,760,0,.8));scene.add(g);S.bh={o:g,disk,dist:760};if(S.flyMother){msg('Agujero negro detectado. ¡Vuela hacia él!','var(--accent)',3);say('Agujero negro detectado. Vuela hacia él.',1,1.05);}else{S.motherCool=Math.min(S.motherCool,1);msg('Agujero negro detectado: solo la nave nodriza puede cruzarlo','var(--accent)',3.2);say('Agujero negro detectado. Solo la nave nodriza puede cruzarlo. Acóplate y toma el timón.',1,1.05);}updHud();}
+  g.position.copy(farDir(Math.random()<.5?-1:1,760,0,.8));scene.add(g);S.bh={o:g,disk,dist:760};if(SOL){S.bh.sol=true;msg('¡El Sol se volvió el agujero negro! Vuela al centro del sistema solar','var(--accent)',3.4);say('El Sol se abrió como agujero negro. Solo la nave nodriza puede cruzarlo.',1,1.05);updHud();return;}if(S.flyMother){msg('Agujero negro detectado. ¡Vuela hacia él!','var(--accent)',3);say('Agujero negro detectado. Vuela hacia él.',1,1.05);}else{S.motherCool=Math.min(S.motherCool,1);msg('Agujero negro detectado: solo la nave nodriza puede cruzarlo','var(--accent)',3.2);say('Agujero negro detectado. Solo la nave nodriza puede cruzarlo. Acóplate y toma el timón.',1,1.05);}updHud();}
 
 /* ---------- NAVE NODRIZA (combustible) ---------- */
 /* ---------- NAVE NODRIZA (exterior) ---------- */
@@ -2200,7 +2279,7 @@ function misComplete(keep){const a=capState.act;if(!a)return;capState.done[a.fro
   say('Misión cumplida. Regresa con el capitán por tu siguiente misión.');if(actx&&!S.muted){tone('sine',520,880,.3,.06);setTimeout(()=>tone('sine',660,1040,.4,.06),220);}
   setTimeout(()=>{if(S.state==='play')checkProgress();},3000);}
 function spawnCitadel(d){const b=buildCitadel();const sd=Math.random()<.5?-1:1;b.g.position.copy(farDir(sd,d||2300,d?.2:.25,d?.5:.9));b.g.position.y=Math.max(-120,Math.min(160,b.g.position.y));
-  b.g.rotation.y=-sd*Math.PI/2+R(-.35,.35);scene.add(b.g);S.citadel={o:b.g,blink:b.blink,bays:b.bays,mc:b.mc,dist:d||2300,told:false};
+  b.g.rotation.y=-sd*Math.PI/2+R(-.35,.35);scene.add(b.g);S.citadel={o:b.g,blink:b.blink,bays:b.bays,mc:b.mc,dist:d||2300,told:false};if(SOL)citSol(S.citadel);
   msg(b.mc.name+' a la vista: una ciudad en el espacio','#7fd4ff',3.2);setTimeout(capHint,3500);say('Atención: '+b.mc.name+' a la vista. Solo las naves nodrizas pueden aterrizar en su gran hangar.');}
 function citDoorsClose(){const c=S.citadel;if(!c)return;for(const b of c.bays){if(b.doors)for(const d of b.doors){d.o.scale.y=1;d.o.position.y=d.s*4.3;}if(b.warn)for(const w of b.warn)w.material.opacity=0;}}
 const SCOPE_RANGE=1500;
@@ -2243,16 +2322,20 @@ function scopeAimStep(dt){const A=S.scopeAim;if(!A||!S.scope||S.state!=='play')r
   const k=Math.min(1,dt*3.5);const p0=p.clone();worldTurn(-yaw*k,0);if(Math.abs(Math.atan2(p.x,-p.z))>Math.abs(yaw)){worldTurn(yaw*k*2,0);}
   const pt=Math.atan2(p.y,Math.hypot(p.x,p.z));const before=Math.abs(pt);worldTurn(0,pt*k);if(Math.abs(Math.atan2(p.y,Math.hypot(p.x,p.z)))>before)worldTurn(0,-pt*k*2);}
 function capHint(){if(!capDone(S.lvl)&&!capState.act&&S.state==='play'){capComm('Piloto, preséntate en la '+citNameOf(S.lvl)+'. Necesito tu nave nodriza para una misión contra la '+enemyFacN()+'.',8);}}
-function citadelAhead(){/* al tomar el mando de la nodriza, la ciudadela queda enfrente y cerca */const c=S.citadel;if(!c){spawnCitadel(1500);return;}
+function citadelAhead(){/* al tomar el mando de la nodriza, la ciudadela queda enfrente y cerca */if(SOL){if(!S.citadel)spawnCitadel();msg((S.citadel?S.citadel.mc.name:'La ciudadela')+' está en la orilla del sistema solar: sigue la flecha','#7fd4ff',3.4);return;}const c=S.citadel;if(!c){spawnCitadel(1500);return;}
   if(c.o.position.z>-300||c.dist>2400){const sd=c.o.position.x>=0?1:-1;c.o.position.copy(farDir(sd,1500,.2,.5));c.o.position.y=Math.max(-80,Math.min(120,c.o.position.y));c.o.rotation.y=-sd*Math.PI/2+R(-.3,.3);c.told=false;}
   msg(c.mc.name+' enfrente: vuela hacia ella para aterrizar','#7fd4ff',3);}
+function citSol(c){if(!SOL||!c)return;c.sol=true;c.lq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),2.3+Math.PI/2);c.told=true;}
+function solSunAt(z){solShift(SOL.sun.local,new THREE.Vector3(0,0,-z));solUpdate(0,0,false);}
+function citAt(x,y,z){const c=S.citadel;if(!c)return;const v=new THREE.Vector3(x,y,z);if(c.sol){solShift(SOL_CIT,v);solUpdate(0,0,false);}else c.o.position.copy(v);}
+function solGoTo(n,off){const b=SOL.bodies.find(b=>b.B.n===n);if(!b)return;solLocal(b);solShift(b.local,new THREE.Vector3(0,0,-(b.r+(off||120))));solUpdate(0,0,false);}
 function removeCitadel(){const c=S.citadel;if(!c)return;scene.remove(c.o);disposeScene(c.o);S.citadel=null;}
 function citadelUpdate(dt,spd,playing){if(S.state==='play'&&!S.citadel&&!S.bh){S.citCool=(S.citCool==null?20:S.citCool)-dt;if(S.citCool<=0)spawnCitadel(S.flyMother?1500:0);}
   const c=S.citadel;if(!c)return;const t=S.time;c.blink.forEach((b,i)=>{b.material.opacity=((t*1.1+i*.37)%1)<.5?1:.15;});
   for(const e of c.o.userData.esc){const a=e.ph+t*e.sp;e.o.position.set(Math.cos(a)*e.r,e.h+Math.sin(t*.6+e.ph)*6,Math.sin(a)*e.r*1.4);e.o.rotation.y=-a+(e.sp>0?0:Math.PI);}
   c.o.traverse(o=>{if(o.userData.spin)o.rotation.y+=dt*.15;});
-  if(playing){c.o.position.z+=spd*.9*dt;keepOut(c.o,520);}c.dist=c.o.position.length();
-  if(playing&&c.dist>3200){c.o.position.multiplyScalar(3200/c.dist);c.dist=3200;}
+  if(!c.sol){if(playing){c.o.position.z+=spd*.9*dt;keepOut(c.o,520);}c.dist=c.o.position.length();}
+  if(!c.sol&&playing&&c.dist>3200){c.o.position.multiplyScalar(3200/c.dist);c.dist=3200;}
   if(S.state==='play'&&c.dist<1100&&!S.flyMother&&!c.told){c.told=true;msg('Solo las naves nodrizas pueden aterrizar en la '+c.mc.name,'var(--warn)',3);say('Solo las naves nodrizas pueden aterrizar en la ciudadela. Sube a tu nave nodriza.');}}
 function startCitDock(){const c=S.citadel;if(!c||S.state!=='play'||S.paused||!S.flyMother)return;S.state='dock';firing=false;beam.visible=false;setDockUI(false);setLandUI(null);
   for(const e of enemies)e.alive=false;for(const r of rocks)r.alive=false;for(const m of mines)m.alive=false;for(const b of ebul)b.alive=false;
@@ -2506,7 +2589,7 @@ function citCam(G,pv,dt){if(G.arrive){citArriveUpdate(G,dt);if(G.arrive)citArriv
   if(G.inTower){const y=pv.y||0;cyTmp.set(pv.x,y+5.2,pv.z+10);G.camPos.lerp(cyTmp,Math.min(1,dt*5));G.look.lerp(cyTmp.set(pv.x,y+1.6,pv.z-6),Math.min(1,dt*6));return true;}
   return false;}
 function exitCitadel(){$('cityUI').classList.remove('driving');citDoorsClose();$('capPanel').hidden=true;S.misSpawnT=S.time+5;$('cyArr').hidden=true;$('touch').classList.remove('walk');$('joyhint').textContent='Arrastra aquí para volar';$('tView').hidden=!S.flyMother;if(CT){disposeScene(CT.sc);CT=null;}$('cityUI').hidden=true;$('touch').classList.remove('drive');if($('tHop').dataset.t0)$('tHop').textContent=$('tHop').dataset.t0;$('tCrouch').textContent='AGACHAR';touchRise=false;
-  {const c=S.citadel;if(c){const sd=Math.random()<.5?-1:1;c.o.position.set(sd*620,-40,260);c.o.rotation.y=sd>0?Math.PI/2+.5:-Math.PI/2-.5;c.told=true;c.dist=c.o.position.length();}}
+  {const c=S.citadel;if(c&&c.sol){const sd=Math.random()<.5?-1:1;solShift(SOL_CIT,new THREE.Vector3(sd*620,-40,260));}else if(c){const sd=Math.random()<.5?-1:1;c.o.position.set(sd*620,-40,260);c.o.rotation.y=sd>0?Math.PI/2+.5:-Math.PI/2-.5;c.told=true;c.dist=c.o.position.length();}}
   $('hud').hidden=false;$('touch').hidden=!isTouch;ship.visible=true;ship.up.set(0,1,0);ship.scale.setScalar(SHIPSC);ship.rotation.set(0,0,0);ship.position.set(0,0,0);P.x=0;P.y=1;P.vx=P.vy=0;
   S.camBlend=60;S.inv=2;S.state='play';fadeFlash();musicMuffle(false);msg('Despegando de la ciudadela','var(--accent)',2);updHud();}
 function spawnMother(near){const b=buildMother();const sd=S.land?-S.land.side:(Math.random()<.5?-1:1);if(near){b.g.position.set(-62,10,-55);}else{b.g.position.copy(farDir(sd,1080));b.g.rotation.y=sd>0?Math.PI:0;}scene.add(b.g);
@@ -3531,7 +3614,7 @@ function exPlanetSprite(p,size){const c=cv(256,256),x=c.getContext('2d');const g
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false,transparent:true}));s.scale.set(size,size,1);return s;}
 
 let EX=null;const exTmp=new THREE.Vector3(),exTmp2=new THREE.Vector3();
-function buildExplore(l,mis){const E=EXPLORE[l],L=LEVELS[l],acc=new THREE.Color(L.accent).getHex(),seed=l*3.7+1.3;const sc=new THREE.Scene();
+function buildExplore(l,mis){const E=exCfg(l),L=LEVELS[l],acc=new THREE.Color(L.accent).getHex(),seed=l*3.7+1.3;const sc=new THREE.Scene();
   const hz=new THREE.Color(E.hz||(E.dark?'#000000':E.sky));sc.background=hz;sc.fog=E.hz?new THREE.Fog(hz.getHex(),60,330):new THREE.Fog(0x000000,240,420);
   sc.add(new THREE.HemisphereLight(new THREE.Color(E.sky==='#000000'?'#404858':E.sky).getHex(),new THREE.Color(E.lo).getHex(),E.dark?.35:.5));
   const sun=new THREE.DirectionalLight(E.sun,E.dark?.35:1.1);sun.position.set(-60,80,-40);sc.add(sun);sc.add(new THREE.AmbientLight(0x404050,E.dark?.25:.35));
@@ -3604,13 +3687,13 @@ function exitExplore(){if(!EX)return;const G=EX,done=G.done,l=G.l;disposeScene(G
   else{cry=Math.floor(G.got/2);pts=G.got*300;}
   if(cry)addCry(cry);S.score+=pts;
   S.state='play';$('hud').hidden=false;$('touch').hidden=!isTouch;P.x=0;P.y=1;P.vx=P.vy=0;S.inv=2;S.thr=Math.max(S.thr,1);ship.visible=true;ship.rotation.set(0,0,0);setShipPod(true);
-  if(S.site){disposeScene(S.site.o);scene.remove(S.site.o);S.site=null;}S.siteCool=done?55:25;
+  if(S.site&&!S.site.sol){disposeScene(S.site.o);scene.remove(S.site.o);}S.site=null;SOL_EX=null;S.siteCool=done?55:25;
   camBase.set(0,6,18);camLook.set(0,1,-20);S.camBlend=2;fadeFlash();musicMuffle(false);
   msg(done?`Exploración completada · +${cry} cristales`:(cry?`Regreso a la nave · +${cry} cristales`:'Regreso a la nave'),done?'var(--good)':'var(--warn)',2.8);
   say(done?'Cápsula acoplada. Buen trabajo, explorador.':'Cápsula acoplada. Puedes volver a intentarlo más tarde.');updHud();}
 /* la cápsula se suelta de la nave y baja al lugar */
 function startPod(){if(!S.site||S.state!=='play'||S.flyMother||S.paused)return;if(S.site.dist>S.site.r+280)return;
-  routeDone('site');S.state='poddrop';S.podT=0;firing=false;setPodUI(false);setLandUI(null);setDockUI(false);setShipPod(false);
+  SOL_EX=S.site.sol?S.site.cfg:null;routeDone('site');S.state='poddrop';S.podT=0;firing=false;setPodUI(false);setLandUI(null);setDockUI(false);setShipPod(false);
   const pg=buildPod(new THREE.Color(LEVELS[S.lvl].accent).getHex());pg.scale.setScalar(.32);pg.position.set(P.x,P.y-.7,0);pg.userData.flame.visible=true;scene.add(pg);S.podObj=pg;
   msg('Cápsula desacoplada','var(--accent)',1.6);say('Cápsula de aterrizaje desacoplada. Descenso iniciado.');}
 function podDropUpdate(dt){S.podT+=dt;const pg=S.podObj,t=S.podT;if(!pg||!S.site){enterExplore();return;}
@@ -3631,10 +3714,10 @@ function spawnSite(){const E=EXPLORE[S.lvl];const r=E.k.includes('Asteroide')?20
   const sd=S.land?-S.land.side:(Math.random()<.5?-1:1);g.position.copy(farDir(-sd,940));scene.add(g);S.site={o:g,m,r,beacon,dist:940,told:false};
   msg('Zona de exploración a la vista','#c58bff',2.2);say('Zona de exploración detectada. Puedes bajar en la cápsula de aterrizaje.');}
 function siteUpdate(dt,spd,playing){
-  if(S.state==='play'&&!S.site){S.siteCool=(S.siteCool==null?10:S.siteCool)-dt;if(S.siteCool<=0)spawnSite();}
+  if(S.state==='play'&&!S.site&&!SOL){S.siteCool=(S.siteCool==null?10:S.siteCool)-dt;if(S.siteCool<=0)spawnSite();}
   if(!S.site)return;const s=S.site,p=s.o.position;s.m.rotation.y+=dt*.05;s.beacon.material.opacity=.4+.6*Math.abs(Math.sin(S.time*3));
-  if(playing){p.z+=spd*.8*dt;keepOut(s.o,s.r*1.3+4);}s.dist=p.length();
-  if(playing&&s.dist>2900){disposeScene(s.o);scene.remove(s.o);S.site=null;S.siteCool=12;return;}
+  if(!s.sol){if(playing){p.z+=spd*.8*dt;keepOut(s.o,s.r*1.3+4);}s.dist=p.length();}
+  if(!s.sol&&playing&&s.dist>2900){disposeScene(s.o);scene.remove(s.o);S.site=null;S.siteCool=12;return;}
   const near=S.state==='play'&&s.dist<s.r+280;
   if(near&&S.flyMother){if(!s.told){s.told=true;msg('Lanza tu nave para bajar en la cápsula','var(--warn)',2.6);say('La nave nodriza no puede bajar. Lanza tu nave para usar la cápsula.');}setPodUI(false);}
   else setPodUI(near&&!S.flyMother);}
@@ -4459,18 +4542,19 @@ function drawNav(){const W=navC.clientWidth||innerWidth,H=navC.clientHeight||inn
   const x=navX;x.setTransform(dpr,0,0,dpr,0,0);
   const on=S.state==='play'||S.state==='intro';if(!on){if(!navClean){x.clearRect(0,0,W,H);navClean=true;}return;}
   x.clearRect(0,0,W,H);navClean=false;const small=W<700;x.font=(small?'600 11px ':'600 12px ')+'system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
-  const items=[];if(S.bh)items.push([S.bh.o.position,'#ffb070','Agujero negro',1]);
-  if(S.land&&!S.landedHere)items.push([S.land.o.position,'#5dffa8',LEVELS[S.lvl].home.planet,1]);
+  const items=[];if(S.bh)items.push([S.bh.o.position,'#ffb070',S.bh.sol?'Agujero negro · Sol':'Agujero negro',1,S.bh.sol?S.bh.dist:null]);
+  if(S.land&&!S.landedHere)items.push([S.land.o.position,'#5dffa8',S.land.name||LEVELS[S.lvl].home.planet,1,S.land.sol?S.land.dist:null]);
+  if(SOL){if(!S.bh)items.push([SOL.sun.g.position,'#ffd23f','Sol',1,SOL.sun.dist]);for(const b of SOL.bodies.filter(b=>!b.lp&&(!S.site||S.site.body!==b)).sort((a,b)=>a.dist-b.dist).slice(0,1).filter(b=>b.dist<2600))items.push([b.g.position,b.B.c,b.B.n,1,b.dist]);}
   if(S.mother)items.push([S.mother.o.position,'#6fb8ff','Nave nodriza',1]);
-  if(S.citadel)items.push([S.citadel.o.position,'#7fd4ff',S.citadel.mc.name,1]);
+  if(S.citadel)items.push([S.citadel.o.position,'#7fd4ff',S.citadel.mc.name,1,S.citadel.sol?S.citadel.dist:null]);
   if(S.misObj)items.push([S.misObj.o.position,'#ff5070','Misión',1]);
-  if(S.site)items.push([S.site.o.position,'#c58bff',EXPLORE[S.lvl].n,1]);
+  if(S.site)items.push([S.site.o.position,'#c58bff',S.site.name||EXPLORE[S.lvl].n,1,S.site.sol?S.site.dist:null]);
   if(S.rival)items.push([S.rival.o.position,'#ff4d6d','Enemigo · '+S.rival.mc.name,1]);
   {const rp=routeTarget();if(rp){const it=items.find(i=>i[0]===rp);if(it){it[1]='#ffd23f';it[2]='RUMBO · '+it[2];}}}
   if(S.boss&&S.boss.alive)items.push([S.boss.o.position,'#ff5a4a',S.boss.B.name,1]);
   const m=small?38:52,top=small?150:120,bot=small?190:96;
-  for(const [p,c,name] of items){tmpV.copy(p).project(camera);const behind=tmpV.z>1;let dx=tmpV.x*W/2,dy=-tmpV.y*H/2;if(behind){dx=-dx;dy=-dy;if(Math.abs(dx)+Math.abs(dy)<1)dy=1;}
-    const sx=W/2+dx,sy=H/2+dy,vis=!behind&&sx>m&&sx<W-m&&sy>top&&sy<H-bot;const d=p.length();x.strokeStyle=c;x.fillStyle=c;x.lineWidth=2;
+  for(const [p,c,name,,dd] of items){tmpV.copy(p).project(camera);const behind=tmpV.z>1;let dx=tmpV.x*W/2,dy=-tmpV.y*H/2;if(behind){dx=-dx;dy=-dy;if(Math.abs(dx)+Math.abs(dy)<1)dy=1;}
+    const sx=W/2+dx,sy=H/2+dy,vis=!behind&&sx>m&&sx<W-m&&sy>top&&sy<H-bot;const d=dd||p.length();x.strokeStyle=c;x.fillStyle=c;x.lineWidth=2;
     if(vis){const r=13;x.beginPath();x.moveTo(sx-r,sy-r+5);x.lineTo(sx-r,sy-r);x.lineTo(sx-r+5,sy-r);x.moveTo(sx+r-5,sy-r);x.lineTo(sx+r,sy-r);x.lineTo(sx+r,sy-r+5);x.moveTo(sx+r,sy+r-5);x.lineTo(sx+r,sy+r);x.lineTo(sx+r-5,sy+r);x.moveTo(sx-r+5,sy+r);x.lineTo(sx-r,sy+r);x.lineTo(sx-r,sy+r-5);x.stroke();
       label(sx,sy+r+11,name+' · '+fmtDist(d),c);}
     else{const hw=W/2-m,ht=dy<0?H/2-top:H/2-bot;const k=Math.min(hw/Math.max(Math.abs(dx),1e-3),ht/Math.max(Math.abs(dy),1e-3));const ex=W/2+dx*k,ey=H/2+dy*k,a=Math.atan2(dy,dx);
@@ -4481,10 +4565,11 @@ function drawNav(){const W=navC.clientWidth||innerWidth,H=navC.clientHeight||inn
   x.globalAlpha=1;x.fillStyle='rgba(4,10,24,.55)';x.beginPath();x.arc(cx,cy,R0,0,Math.PI*2);x.fill();x.strokeStyle='rgba(150,200,255,.35)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,R0,0,Math.PI*2);x.stroke();x.beginPath();x.arc(cx,cy,R0*.5,0,Math.PI*2);x.stroke();
   x.beginPath();x.moveTo(cx,cy-R0);x.lineTo(cx,cy+R0);x.moveTo(cx-R0,cy);x.lineTo(cx+R0,cy);x.globalAlpha=.4;x.stroke();x.globalAlpha=1;
   x.fillStyle='#e8f2ff';x.beginPath();x.moveTo(cx,cy-5);x.lineTo(cx-4,cy+4);x.lineTo(cx+4,cy+4);x.fill();
-  const dot=(p,c,s,edge)=>{let rx=p.x/rng*R0,ry=p.z/rng*R0;const rr=Math.hypot(rx,ry);if(rr>R0-3){if(!edge)return;rx*=(R0-3)/rr;ry*=(R0-3)/rr;}
+  const dot=(p,c,s,edge,dd)=>{let rx=p.x/rng*R0,ry=p.z/rng*R0;if(SOL){const D=dd||p.length(),k=D<rng?D/rng*.5:.5+.5*Math.min(1,Math.log(D/rng)/Math.log(9)),L=Math.hypot(p.x,p.z)||1;rx=p.x/L*k*R0;ry=p.z/L*k*R0;}const rr=Math.hypot(rx,ry);if(rr>R0-3){if(!edge)return;rx*=(R0-3)/rr;ry*=(R0-3)/rr;}
     const hy=clamp(-p.y/rng*R0*2.2,-8,8);x.strokeStyle=c;x.globalAlpha=.7;if(Math.abs(hy)>1){x.beginPath();x.moveTo(cx+rx,cy+ry);x.lineTo(cx+rx,cy+ry+hy);x.stroke();}x.globalAlpha=1;x.fillStyle=c;x.beginPath();x.arc(cx+rx,cy+ry+hy,s,0,Math.PI*2);x.fill();};
   for(const e of enemies)if(e.alive)dot(e.o.position,'#ff5a4a',1.8,false);
-  for(const it of items)dot(it[0],it[1],3.4,true);
+  if(SOL){dot(SOL.sun.g.position,'#ffd23f',4.2,true,SOL.sun.dist);for(const b of SOL.bodies)dot(b.g.position,b.B.c,clamp(b.r/26,1.7,3.6),true,b.dist);}
+  for(const it of items)dot(it[0],it[1],3.4,true,it[4]);
   x.fillStyle='rgba(200,225,255,.7)';x.font='600 9px system-ui,sans-serif';x.fillText('RADAR',cx,cy+R0+9);
   function label(lx,ly,t,c){x.font=(small?'600 11px ':'600 12px ')+'system-ui,sans-serif';const w=x.measureText(t).width+12;lx=clamp(lx,w/2+4,W-w/2-4);x.fillStyle='rgba(2,6,16,.62)';x.fillRect(lx-w/2,ly-9,w,18);x.fillStyle=c;x.fillText(t,lx,ly+.5);}}
 function segHit(x,y,z,pz,t,extra){const p=t.o.position,r=t.r+.35+extra;const zmin=Math.min(z,pz)-r,zmax=Math.max(z,pz)+r;if(p.z<zmin||p.z>zmax)return false;const dx=p.x-x,dy=p.y-y;return dx*dx+dy*dy<r*r;}
@@ -4574,11 +4659,12 @@ function update(dt){const L=LEVELS[S.lvl];S.time+=dt;const T=S.time;const playin
   clouds=clouds.filter(c=>{if(c.alive===false){scene.remove(c.o);c.o.material.dispose();return false;}return true;});
 
   /* planeta habitado: puerto, órbita y aterrizaje */
-  if(S.state==='play'&&!S.land&&!S.landedHere&&!S.bh){S.landCool-=dt;if(S.landCool<=0){S.landSpawns++;spawnLandPlanet();}}
+  solUpdate(dt,spd,playing);
+  if(S.state==='play'&&!S.land&&!S.landedHere&&!S.bh&&!SOL){S.landCool-=dt;if(S.landCool<=0){S.landSpawns++;spawnLandPlanet();}}
   if(S.land){const lp=S.land,p=lp.o.position;
     if(S.state!=='landing')lp.body.rotation.y+=dt*(lp.E?.012:.04);if(lp.E){const sv=lp.E.sun.value.copy(ship.position).sub(lp.o.position).normalize();sv.set(sv.x*.75-sv.z*.62,sv.y*.75+.3,sv.z*.75+sv.x*.62).normalize();lp.E.cl.rotation.y+=dt*.006;}
     lp.beacon.rotation.z+=dt*.8;animPort(lp.port.userData,T);
-    if(playing){p.z+=spd*.8*dt;keepOut(lp.o,lp.r*1.25+4);lp.dist=p.length();if(lp.missed&&lp.dist>lp.r+430)lp.missed=false;if(lp.dist>2900)removeLand();}else lp.dist=p.length();}
+    if(lp.sol){if(lp.missed&&lp.dist>lp.r+430)lp.missed=false;}else if(playing){p.z+=spd*.8*dt;keepOut(lp.o,lp.r*1.25+4);lp.dist=p.length();if(lp.missed&&lp.dist>lp.r+430)lp.missed=false;if(lp.dist>2900)removeLand();}else lp.dist=p.length();}
   if(S.autoBrake){if(!S.land||S.land.missed||S.state!=='play')S.autoBrake=false;else{S.thr=Math.max(.6,S.thr-dt*1.4);if(S.thr<=.72&&S.land.dist<S.land.r+330){S.autoBrake=false;startOrbit();}}}
   if(S.flyMother&&S.land&&S.state==='play'&&S.land.dist<S.land.r+330&&!S.land.toldM){S.land.toldM=true;msg('La nave nodriza es muy grande para aterrizar: lanza tu nave','var(--warn)',2.6);say('La nave nodriza es muy grande para aterrizar. Lanza tu nave para bajar al planeta.');}
   if(!S.flyMother&&S.land&&!S.land.missed&&S.state==='play'&&S.land.dist<S.land.r+330)setLandUI(S.autoBrake?'braking':S.thr<=.72?'orbit':'slow');
@@ -4694,7 +4780,8 @@ function update(dt){const L=LEVELS[S.lvl];S.time+=dt;const T=S.time;const playin
 
   /* agujero negro */
   if(S.bh){const g=S.bh.o;S.bh.disk.rotation.z+=dt*.9;
-    if(S.state==='play'){const d=g.position.length();S.bh.dist=d;g.position.z+=spd*.8*dt;
+    if(S.state==='play'&&S.bh.sol){const d=S.bh.dist;g.children[0].visible=false;if(S.flyMother){if(d<SOL_SUN_R*1.05)startWarp();}}
+    else if(S.state==='play'){const d=g.position.length();S.bh.dist=d;g.position.z+=spd*.8*dt;
       if(S.flyMother){if(d<380)g.position.addScaledVector(g.position,-(1-d/380)*60*dt/Math.max(d,1));if(d<48)startWarp();}
       else if(d<175){g.position.addScaledVector(g.position,((175-d)*5+spd)*dt/Math.max(d,1));S.shake=Math.max(S.shake,.8);hurt(5);if(T-(S.bhWarnT||-99)>7){S.bhWarnT=T;msg('Tu nave es muy pequeña: solo la nave nodriza cruza el agujero negro','var(--warn)',2.8);say('Tu nave es muy pequeña para cruzar el agujero negro. Solo la nave nodriza puede hacerlo.');}}
       if(d<230)for(let i=0;i<3;i++){const a=R(0,Math.PI*2),r=R(14,40);sparks.emit(g.position.x+Math.cos(a)*r,g.position.y+Math.sin(a)*r*.35,g.position.z,-Math.cos(a)*r*1.4,-Math.sin(a)*r*.5,0,.6,COL.fire);}}
