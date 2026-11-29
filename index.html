@@ -1202,7 +1202,7 @@ function takeHelm(){if(!MS||S.state!=='mother'||MS.launch)return;disposeScene(MS
   if(S.mother){disposeScene(S.mother.o);scene.remove(S.mother.o);S.mother=null;}
   setMotherShip();S.state='play';S.mis=Math.max(S.mis,20);S.fuelWarn=S.fuelOut=false;S.fuel=S.fuelMax;P.x=0;P.y=1;P.vx=P.vy=0;S.inv=2;S.thr=1.2;S.cockpit=false;S.viewSet=false;S.mvT=0;
   ship.visible=true;ship.up.set(0,1,0);ship.rotation.set(0,0,0);camBase.set(16,7,34);camLook.set(0,1,-10);S.camBlend=1.4;$('hud').hidden=false;$('touch').hidden=!isTouch;fadeFlash();musicMuffle(false);
-  $('starMap').hidden=true;msg('Tienes el mando de la nave nodriza '+curMC().name,'var(--shield)',2.2);setTimeout(()=>{if(S.state==='play')routeDepart();},1200);sayAttendant('Atención, tripulación. El piloto tiene el mando de la Estrella Madre. Motores al máximo.');updHud();}
+  $('starMap').hidden=true;msg('Tienes el mando de la nave nodriza '+curMC().name,'var(--shield)',2.2);setTimeout(()=>{if(S.state==='play'&&S.flyMother)citadelAhead();},2600);setTimeout(()=>{if(S.state==='play')routeDepart();},1200);sayAttendant('Atención, tripulación. El piloto tiene el mando de la Estrella Madre. Motores al máximo.');updHud();}
 function motherToDeck(){if(!S.flyMother||!canAct())return;$('card').classList.remove('on');firing=false;beam.visible=false;const f=S.fuel;restoreSmallShip();ship.visible=false;S.motherDeck=true;enterMother(f);}
 function setPlayerShip(i){i=clamp(i,0,SHIPS.length-1);if(ship)scene.remove(ship);S.shipIdx=i;SHIP=SHIPS[i];ship=buildShip(SHIP);SHIPSC=.72;ship.scale.setScalar(.72);scene.add(ship);attachShipPod();
   shipCol=C(SHIP.glow);engineLight.color.set(SHIP.glow);shotCore=basic(new THREE.Color(SHIP.glow).lerp(C(0xffffff),.65));shotGlow=basic(SHIP.glow,{transparent:true,opacity:.38,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -1370,7 +1370,7 @@ function updHud(){const L=LEVELS[S.lvl];
 function rm(o){scene.remove(o.o);if(o.mat&&o.mat.dispose)o.mat.dispose();if(o.o.isSprite&&!o.o.userData.shared)o.o.material.dispose();if(o.geo)o.geo.dispose();}
 function clearList(list){for(const o of list)rm(o);return [];}
 function removeLand(){if(!S.land)return;scene.remove(S.land.o);if(S.land.m.material.map)S.land.m.material.map.dispose();S.land.m.material.dispose();S.land.label.material.map.dispose();S.land=null;S.landCool=14;S.autoBrake=false;setLandUI(null);$('orbitHud').hidden=true;}
-function clearWorld(){removeCitadel();S.citCool=25;if(S.rival){scene.remove(S.rival.o);disposeScene(S.rival.o);S.rival=null;}S.rivalCool=45;if(S.site){disposeScene(S.site.o);scene.remove(S.site.o);S.site=null;}S.siteCool=14;setPodUI(false);shots=clearList(shots);missiles=clearList(missiles);bombs=clearList(bombs);ebul=clearList(ebul);enemies=clearList(enemies);rocks=clearList(rocks);mines=clearList(mines);pickups=clearList(pickups);flashes=clearList(flashes);shocks=clearList(shocks);bolts=clearList(bolts);
+function clearWorld(){removeCitadel();S.citCool=S.flyMother?6:25;if(S.rival){scene.remove(S.rival.o);disposeScene(S.rival.o);S.rival=null;}S.rivalCool=45;if(S.site){disposeScene(S.site.o);scene.remove(S.site.o);S.site=null;}S.siteCool=14;setPodUI(false);shots=clearList(shots);missiles=clearList(missiles);bombs=clearList(bombs);ebul=clearList(ebul);enemies=clearList(enemies);rocks=clearList(rocks);mines=clearList(mines);pickups=clearList(pickups);flashes=clearList(flashes);shocks=clearList(shocks);bolts=clearList(bolts);
   if(S.boss){scene.remove(S.boss.o);S.boss=null;}if(S.bh){scene.remove(S.bh.o);S.bh=null;}removeLand();removeMother();vortices=[];S.dock=null;S.chill=S.poison=S.ink=0;S.orbit=null;S.landPath=null;beam.visible=false;sparks.clear();puffs.clear();}
 function setupLevel(i){const L=LEVELS[i];if(S.lvl!=null&&S.lvl!==i&&S.state!=='menu')S.prevLvl=S.lvl;S.lvl=i;clearWorld();
   planets=clearList(planets);for(const b of bigstars){scene.remove(b.core);b.core.material.dispose();}bigstars=clearList(bigstars);
@@ -1978,16 +1978,19 @@ function buildCitadel(){const mc=citMC(),g=new THREE.Group();const T=motherTex()
   /* cazas escolta */
   const esc=[];for(let i=0;i<10;i++){const s=buildShip(SHIPS[(i*3+S.lvl)%SHIPS.length]);s.scale.setScalar(.9);g.add(s);esc.push({o:s,r:R(70,170),h:R(-30,40),ph:R(0,7),sp:R(.12,.25)*(i%2?1:-1)});}
   mergeStatic(g);g.userData.esc=esc;g.scale.setScalar(CIT_SC);return {g,blink,bays,mc};}
-function spawnCitadel(){const b=buildCitadel();const sd=Math.random()<.5?-1:1;b.g.position.copy(farDir(sd,2300,.25,.9));b.g.position.y=Math.max(-120,Math.min(160,b.g.position.y));
-  b.g.rotation.y=-sd*Math.PI/2+R(-.35,.35);scene.add(b.g);S.citadel={o:b.g,blink:b.blink,bays:b.bays,mc:b.mc,dist:2300,told:false};
+function spawnCitadel(d){const b=buildCitadel();const sd=Math.random()<.5?-1:1;b.g.position.copy(farDir(sd,d||2300,d?.2:.25,d?.5:.9));b.g.position.y=Math.max(-120,Math.min(160,b.g.position.y));
+  b.g.rotation.y=-sd*Math.PI/2+R(-.35,.35);scene.add(b.g);S.citadel={o:b.g,blink:b.blink,bays:b.bays,mc:b.mc,dist:d||2300,told:false};
   msg(b.mc.name+' a la vista: una ciudad en el espacio','#7fd4ff',3.2);say('Atención: '+b.mc.name+' a la vista. Solo las naves nodrizas pueden aterrizar en su gran hangar.');}
+function citadelAhead(){/* al tomar el mando de la nodriza, la ciudadela queda enfrente y cerca */const c=S.citadel;if(!c){spawnCitadel(1500);return;}
+  if(c.o.position.z>-300||c.dist>2400){const sd=c.o.position.x>=0?1:-1;c.o.position.copy(farDir(sd,1500,.2,.5));c.o.position.y=Math.max(-80,Math.min(120,c.o.position.y));c.o.rotation.y=-sd*Math.PI/2+R(-.3,.3);c.told=false;}
+  msg(c.mc.name+' enfrente: vuela hacia ella para aterrizar','#7fd4ff',3);}
 function removeCitadel(){const c=S.citadel;if(!c)return;scene.remove(c.o);disposeScene(c.o);S.citadel=null;}
-function citadelUpdate(dt,spd,playing){if(S.state==='play'&&!S.citadel&&!S.bh){S.citCool=(S.citCool==null?20:S.citCool)-dt;if(S.citCool<=0)spawnCitadel();}
+function citadelUpdate(dt,spd,playing){if(S.state==='play'&&!S.citadel&&!S.bh){S.citCool=(S.citCool==null?20:S.citCool)-dt;if(S.citCool<=0)spawnCitadel(S.flyMother?1500:0);}
   const c=S.citadel;if(!c)return;const t=S.time;c.blink.forEach((b,i)=>{b.material.opacity=((t*1.1+i*.37)%1)<.5?1:.15;});
   for(const e of c.o.userData.esc){const a=e.ph+t*e.sp;e.o.position.set(Math.cos(a)*e.r,e.h+Math.sin(t*.6+e.ph)*6,Math.sin(a)*e.r*1.4);e.o.rotation.y=-a+(e.sp>0?0:Math.PI);}
   c.o.traverse(o=>{if(o.userData.spin)o.rotation.y+=dt*.15;});
   if(playing){c.o.position.z+=spd*.9*dt;keepOut(c.o,520);}c.dist=c.o.position.length();
-  if(playing&&(c.dist>4200||c.o.position.z>1400)){removeCitadel();S.citCool=80;return;}
+  if(playing&&(c.dist>4200||c.o.position.z>1400)){removeCitadel();S.citCool=S.flyMother?8:80;return;}
   if(S.state==='play'&&c.dist<1100&&!S.flyMother&&!c.told){c.told=true;msg('Solo las naves nodrizas pueden aterrizar en la '+c.mc.name,'var(--warn)',3);say('Solo las naves nodrizas pueden aterrizar en la ciudadela. Sube a tu nave nodriza.');}}
 function startCitDock(){const c=S.citadel;if(!c||S.state!=='play'||S.paused||!S.flyMother)return;S.state='dock';firing=false;beam.visible=false;setDockUI(false);setLandUI(null);
   for(const e of enemies)e.alive=false;for(const r of rocks)r.alive=false;for(const m of mines)m.alive=false;for(const b of ebul)b.alive=false;
