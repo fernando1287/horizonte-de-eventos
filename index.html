@@ -267,6 +267,17 @@ body{background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--f-d
 @media (max-height:560px){#pilotView .pvViews{display:none}#pilotView #pvFace{display:none}}
 #rearWarn{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px;border-radius:12px;border:1px solid #ff4d6d;background:rgba(40,4,12,.78);color:#ffd0d8;pointer-events:none;animation:rearBlink .6s steps(2) infinite;text-align:center}
 #zoomBtn{position:fixed;z-index:9;left:max(10px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 50%);transform:translateY(-50%);padding:8px 12px;font-size:12px;background:rgba(6,10,22,.7)}
+#titanTour{position:fixed;inset:0;z-index:28;background:#05070b;display:flex;flex-direction:column}
+#titanTour .ttStage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+#titanTour #ttImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+#titanTour .ttTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 30px max(14px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(0,0,0,.7),transparent)}
+#titanTour .ttTop b{display:block;font:700 clamp(18px,3.4vw,26px) var(--f-disp)}#titanTour .ttN{font:600 11px var(--f-mono,monospace);color:#7fd4ff;letter-spacing:.1em}
+#titanTour .ttArr{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:1px solid rgba(127,212,255,.5);background:rgba(4,10,20,.6);color:#e8f4ff;font-size:18px;cursor:pointer}
+#titanTour .ttArr.l{left:max(10px,env(safe-area-inset-left,0px))}#titanTour .ttArr.r{right:max(10px,env(safe-area-inset-right,0px))}
+#titanTour .ttBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(14px,env(safe-area-inset-left,0px));background:#0a1220;border-top:1px solid #1e3a5a}
+#titanTour .ttExits{display:flex;flex-wrap:wrap;gap:6px}#titanTour .ttExits button{font:600 12px system-ui,sans-serif;color:#e8f4ff;background:#12203a;border:1px solid #2a5a8a;border-radius:10px;padding:8px 12px;cursor:pointer}
+#titanTour .ttExits button::before{content:'➜ ';color:#7fd4ff}#titanTour .ttMain{display:flex;gap:8px}
+#titanTour.anim .ttBar,#titanTour.anim .ttArr{visibility:hidden}
 #cyArr{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,22,.72);color:var(--ink);white-space:nowrap}
 #cyArr b{font:700 14px var(--f-disp);letter-spacing:.06em}
 #misHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 120px);z-index:5;pointer-events:none;text-align:center;width:max-content;max-width:min(560px,calc(100vw - 32px));font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:#ffd0d8;background:rgba(40,6,14,.62);border:1px solid rgba(255,80,110,.55);border-radius:8px;padding:4px 8px;text-wrap:balance}
@@ -550,6 +561,11 @@ body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:
 
 <div id="scope" hidden aria-hidden="true"><div class="ring"></div><div class="ch h"></div><div class="ch v"></div><div class="dot"></div><div class="tgt" id="scopeTgt" hidden></div><div class="lbl">TELESCOPIO ×6 · T o 🔭 para salir</div><div class="srad"><canvas id="sradC" width="360" height="360"></canvas><b>RADAR 25 km</b></div><div class="stxt" id="sradTxt"></div></div>
 <button id="zoomBtn" class="btn ghost sm" hidden aria-label="Acercar o alejar la cámara">🔍 Normal</button>
+<div id="titanTour" hidden role="dialog" aria-label="Recorrido del Titán X-01">
+  <div class="ttStage" id="ttStage"><img id="ttImg" alt=""><div class="ttTop"><div><span class="eyebrow">Titán X-01</span><b id="ttRoom"></b></div><span class="ttN" id="ttN"></span></div>
+    <button class="ttArr l" id="ttL" aria-label="Mirar a la izquierda">◀</button><button class="ttArr r" id="ttR" aria-label="Mirar a la derecha">▶</button></div>
+  <div class="ttBar"><div class="ttExits" id="ttExits"></div><div class="ttMain"><button class="btn ghost" id="ttHelm">Tomar el mando</button><button class="btn" id="ttDeck">Ir a la cubierta</button></div></div>
+</div>
 <div id="capPanel" hidden role="dialog" aria-label="Capitán">
   <div class="cp">
     <div class="cpTop"><img id="cpImg" alt=""><div><div class="eyebrow" id="cpEye"></div><h2 id="cpName"></h2></div></div>
@@ -610,7 +626,7 @@ body:has(#touch.walk:not([hidden])) #cityUI .actbtn{padding:14px 20px;font-size:
       <canvas id="portrait" width="300" height="300" aria-label="Habitante del planeta"></canvas>
       <div class="bubble"><button class="x" id="meetX" aria-label="Cerrar saludo">×</button><div class="who"><b id="raceName"></b><span class="lbl" id="raceKind"></span></div><p id="greet"></p><span class="service" id="service"></span></div>
     </div>
-    <div class="msFuel" id="msFuel" hidden><div class="barhead"><span class="lbl">Combustible · <b id="msShip"></b></span><span class="num" id="msPct">0%</span></div><div class="track"><i id="msBar"></i></div><span class="lbl" id="msSt">Cargando combustible…</span><button class="btn" id="msHelm">Pilotar la Estrella Madre</button><span class="lbl">Solo la nave nodriza cruza los agujeros negros</span></div>
+    <div class="msFuel" id="msFuel" hidden><div class="barhead"><span class="lbl">Combustible · <b id="msShip"></b></span><span class="num" id="msPct">0%</span></div><div class="track"><i id="msBar"></i></div><span class="lbl" id="msSt">Cargando combustible…</span><button class="btn" id="msHelm">Pilotar la Estrella Madre</button><button class="btn ghost" id="msTour" hidden>📷 Recorrer la nave por dentro</button><button class="btn ghost" id="msPick">Cambiar nave nodriza</button><span class="lbl">Solo la nave nodriza cruza los agujeros negros</span></div>
     <div class="hgCard" id="hgCard" hidden>
       <div class="hgHead"><b id="hgName">Gorrión</b><span class="lbl" id="hgCls"></span><span class="tag" id="hgTag" hidden>En uso</span><span class="lbl num" id="hgCount"></span></div>
       <div class="weap" id="hgWeap"></div>
@@ -1924,10 +1940,52 @@ const FACTIONS={alianza:{name:'Alianza Estelar',short:'Alianza',col:'#6fb8ff',d:
 let FACTION='alianza';try{if(localStorage.getItem('hde_fac')==='umbra')FACTION='umbra';}catch(_){}
 applyFacShips();if(ship&&FACTION==='umbra')setPlayerShip(S.shipIdx||0);
 function facList(f){return f==='umbra'?UCLASSES:MCLASSES;}
-function curMC(){if(msOverride&&(S.state==='mother'||S.state==='mlaunch'))return msOverride;const l=facList(FACTION);return l[S.lvl%l.length];}
+const TT_ROOMS={
+ hangar:{n:'Hangar',v:['25','27','26','28','29','30'],x:['cruce','bodega','fuera']},
+ cruce:{n:'Cruce de pasillos',v:['41','42'],x:['hangar','pasillo','descanso','comedor','mirador','bodega']},
+ pasillo:{n:'Pasillo a la cabina',v:['37','39','38','40'],x:['cabina','cruce']},
+ cabina:{n:'Cabina de mando',v:['36','31','34','32','33','35'],x:['pasillo']},
+ descanso:{n:'Sala de descanso',v:['43','44'],x:['cruce']},
+ comedor:{n:'Comedor',v:['45','46'],x:['cruce']},
+ mirador:{n:'Mirador al espacio',v:['47','48'],x:['cruce']},
+ bodega:{n:'Bodega y casilleros',v:['49','50'],x:['cruce','hangar']},
+ fuera:{n:'Cabina por fuera',v:['15','16','17','18'],x:['hangar']}};
+const TT={room:'hangar',i:0,anim:null};
+function ttShow(){const R=TT_ROOMS[TT.room],k=R.v[((TT.i%R.v.length)+R.v.length)%R.v.length];const im=$('ttImg');im.src='titanx/i'+k+'.webp';$('ttRoom').textContent=R.n;$('ttN').textContent=(((TT.i%R.v.length)+R.v.length)%R.v.length+1)+' / '+R.v.length;
+  $('ttExits').innerHTML=R.x.map(x=>'<button type="button" data-r="'+x+'">'+TT_ROOMS[x].n+'</button>').join('');$('ttHelm').hidden=TT.room!=='cabina';}
+function ttGo(r){TT.room=r;TT.i=0;ttShow();if(actx&&!S.muted)tone('sine',420,640,.1,.04);}
+function openTitanTour(arrive){const o=$('titanTour');o.hidden=false;if(typeof Image!=='undefined')for(let k=15;k<=50;k++){const p=new Image();p.src='titanx/i'+k+'.webp';}
+  if(arrive){o.classList.add('anim');const seq=['19','20','21','22','23','24','25'];let i=0;$('ttRoom').textContent='Abriendo el portón del hangar';$('ttN').textContent='';
+    if(actx&&!S.muted){noise(2.4,.05,260);tone('sawtooth',50,80,2.4,.04);}
+    const step=()=>{if(o.hidden)return;$('ttImg').src='titanx/i'+seq[i]+'.webp';i++;if(i<seq.length)TT.anim=setTimeout(step,i===seq.length-1?900:520);else{o.classList.remove('anim');TT.anim=null;ttGo('hangar');say('Bienvenido a bordo del Titán X-01.');}};step();}
+  else ttGo(TT.room||'hangar');}
+function closeTitanTour(){if(TT.anim){clearTimeout(TT.anim);TT.anim=null;}$('titanTour').classList.remove('anim');$('titanTour').hidden=true;}
+function curMC(){if(msOverride&&(S.state==='mother'||S.state==='mlaunch'))return msOverride;if(FACTION!=='umbra'&&titanOn())return TITAN;const l=facList(FACTION);return l[S.lvl%l.length];}
 function rivalMC(){const f=FACTION==='umbra'?'alianza':'umbra',l=facList(f);return l[(S.lvl+2)%l.length];}
 function mcHex(c){return '#'+new THREE.Color(c).getHexString();}
-function buildMother(asPlayer,mc0,hostile){const mc=mc0||curMC();const b=mc.id==='estrella'&&!hostile?buildMotherEstrella(asPlayer):buildMotherStyled(asPlayer,mc,hostile);if(!asPlayer)addEscorts(b.g,mc);b.g.userData.mc=mc;return b;}
+const TITAN={id:'titan',name:'Titán X-01',cls:'Clase Titán',hull:0x5a5e66,glow:0x40d8ff,style:0,d:'Nave nodriza de combate con hangar, cabina de mando, comedor, sala de descanso y mirador al espacio.'};
+function titanOn(){try{return localStorage.getItem('hde_titan')!=='0';}catch(_){return true;}}
+const TITAN_L=110,TITAN_TEX={};
+function titanTex(k){if(!TITAN_TEX[k]){const t=new THREE.TextureLoader().load('titanx/t'+k+'.webp');t.anisotropy=4;TITAN_TEX[k]=t;}return TITAN_TEX[k];}
+/* vista: [imagen, espejo, ancho relativo] */
+function titanView(az,el){const R=az>=0,A=Math.abs(az)*180/Math.PI;
+  if(el>1.05)return ['05',false,1,'top'];if(el<-1.05)return ['06',false,1,'top'];
+  if(A>150)return ['02',false,1];if(A<26)return ['01',false,1];
+  if(el>.42)return A<90?['11',R,.9]:['13',R,.9];if(el<-.42)return A<90?['12',R,.9]:['14',R,.9];
+  if(A<24)return ['01',false,1];if(A<66)return R?['08',false,.88]:['07',false,.88];if(A<114)return R?['04',false,1.08]:['03',false,1.08];if(A<156)return R?['10',true,.88]:['09',false,.88];return ['02',false,1];}
+function buildMotherTitan(asPlayer){const g=new THREE.Group();for(const k of ['01','02','03','04','05','06','07','08','09','10','11','12','13','14'])titanTex(k);
+  const mat=new THREE.SpriteMaterial({map:titanTex('02'),transparent:true,alphaTest:.25,depthWrite:true,fog:false});const sp=new THREE.Sprite(mat);g.add(sp);
+  const v=new THREE.Vector3(),q=new THREE.Quaternion(),cp=new THREE.Vector3(),cr=new THREE.Vector3(),cu=new THREE.Vector3(),up=new THREE.Vector3(),no=new THREE.Vector3();
+  sp.onBeforeRender=(r,s,cam)=>{g.getWorldPosition(v);g.getWorldQuaternion(q);cam.getWorldPosition(cp);const d=cp.sub(v).applyQuaternion(q.clone().invert());const L=d.length()||1;d.multiplyScalar(1/L);
+    const el=Math.asin(clamp(d.y,-1,1)),az=Math.atan2(d.x,-d.z);const [k,mir,wf,top]=titanView(az,el);const tx=titanTex(k);if(mat.map!==tx){mat.map=tx;mat.needsUpdate=true;}
+    const im=tx.image;const ar=im&&im.width?im.height/im.width:.5;const ws=g.getWorldScale(cp).x||1,W=TITAN_L*wf;sp.scale.set(W*(mir?-1:1),W*ar,1);
+    const e=cam.matrixWorld.elements;cr.set(e[0],e[1],e[2]);cu.set(e[4],e[5],e[6]);
+    if(top){no.set(0,0,-1).applyQuaternion(q);mat.rotation=Math.atan2(no.dot(cu),no.dot(cr))-Math.PI;}
+    else{up.set(0,1,0).applyQuaternion(q);mat.rotation=-Math.atan2(up.dot(cr),up.dot(cu));}};
+  const beamT=new THREE.Mesh(new THREE.CylinderGeometry(4,7,30,24,1,true).rotateZ(Math.PI/2),basic(0x6fe0ff,{transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beamT.position.set(36,-1,6);g.add(beamT);
+  if(!asPlayer){const lb=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex('TITÁN X-01','#7fd4ff'),transparent:true,depthWrite:false,fog:false}));lb.scale.set(40,5,1);lb.position.y=34;g.add(lb);}
+  g.userData.engines=[[-14,0,52],[14,0,52]];g.userData.flames=[];return {g,blink:[],beamT};}
+function buildMother(asPlayer,mc0,hostile){const mc=mc0||curMC();if(mc.id==='titan'){const b=buildMotherTitan(asPlayer);if(!asPlayer)addEscorts(b.g,mc);b.g.userData.mc=mc;return b;}const b=mc.id==='estrella'&&!hostile?buildMotherEstrella(asPlayer):buildMotherStyled(asPlayer,mc,hostile);if(!asPlayer)addEscorts(b.g,mc);b.g.userData.mc=mc;return b;}
 /* naves de escolta que vuelan alrededor */
 function addEscorts(g,mc){const es=[];for(let i=0;i<6;i++){const d=SHIPS[(i*3+S.lvl)%SHIPS.length];const s=buildShip(d);s.scale.setScalar(1.7);g.add(s);
   es.push({o:s,r:R(85,130),h:R(-25,30),sp:R(.12,.22)*(i%2?1:-1),ph:i/6*Math.PI*2});}g.userData.escorts=es;}
@@ -2619,7 +2677,12 @@ $('galList').addEventListener('click',e=>{const b=e.target.closest('.gl');if(b)g
 $('tTurn').addEventListener('pointerdown',e=>{e.preventDefault();startUturn();});$('tTurnL').addEventListener('pointerdown',e=>{e.preventDefault();startTurn(Math.PI/2,-1,'roll');});$('tTurnR').addEventListener('pointerdown',e=>{e.preventDefault();startTurn(Math.PI/2,1,'roll');});for(const [id,t] of [['tPunch','punch'],['tKick','kick'],['tHop','jump']])$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(t==='jump'&&CT&&CT.drive){touchRise=true;return;}dollAction(t);});
 for(const ev of ['pointerup','pointercancel','pointerleave'])$('tHop').addEventListener(ev,()=>{touchRise=false;});
 {const tc=$('tCrouch');tc.addEventListener('pointerdown',e=>{e.preventDefault();touchCrouch=true;});for(const ev of ['pointerup','pointercancel','pointerleave'])tc.addEventListener(ev,()=>{touchCrouch=false;});}$('gbExit').addEventListener('click',()=>{if(S.state==='globe')leaveGlobe(true);});
-$('gbList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!GB)return;GB.autoTo=+b.dataset.c;msg('Rumbo a '+CONTS[GB.autoTo].n,'#7fd4ff',1.6);});$('exAct').addEventListener('click',()=>exAction());$('exJump').addEventListener('pointerdown',e=>{e.preventDefault();exJump();});$('viewBtn').addEventListener('click',toggleView);$('viewBig').addEventListener('click',toggleView);$('tView').addEventListener('pointerdown',e=>{e.preventDefault();toggleView();});$('msHelm').addEventListener('click',takeHelm);
+$('gbList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!GB)return;GB.autoTo=+b.dataset.c;msg('Rumbo a '+CONTS[GB.autoTo].n,'#7fd4ff',1.6);});$('exAct').addEventListener('click',()=>exAction());$('exJump').addEventListener('pointerdown',e=>{e.preventDefault();exJump();});$('viewBtn').addEventListener('click',toggleView);$('viewBig').addEventListener('click',toggleView);$('tView').addEventListener('pointerdown',e=>{e.preventDefault();toggleView();});$('msHelm').addEventListener('click',takeHelm);$('msTour').addEventListener('click',()=>openTitanTour(false));
+$('msPick').addEventListener('click',()=>{const on=!titanOn();try{localStorage.setItem('hde_titan',on?'1':'0');}catch(_){}msg(on?'Tu nave nodriza ahora es el Titán X-01':'Tu nave nodriza ahora es la de cada galaxia','#7fd4ff',2.4);$('msPick').textContent=on?'Usar la nodriza de la galaxia':'Usar el Titán X-01';});
+$('ttL').addEventListener('click',()=>{TT.i--;ttShow();});$('ttR').addEventListener('click',()=>{TT.i++;ttShow();});
+$('ttExits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ttGo(b.dataset.r);});
+$('ttDeck').addEventListener('click',closeTitanTour);$('ttHelm').addEventListener('click',()=>{closeTitanTour();takeHelm();});
+{let x0=null;$('ttStage').addEventListener('pointerdown',e=>{if(!e.target.closest('button'))x0=e.clientX;});$('ttStage').addEventListener('pointerup',e=>{if(x0!=null&&Math.abs(e.clientX-x0)>50&&!$('titanTour').classList.contains('anim')){TT.i+=e.clientX<x0?1:-1;ttShow();}x0=null;});}
 
 /* ---------- ÓRBITA Y ATERRIZAJE ---------- */
 let landMode=null;
@@ -3168,7 +3231,7 @@ function enterMother(f0,mc,hostile){msOverride=mc||null;S.state='mother';firing=
   $('hgHint').textContent=(isTouch?'Tu nave está cargando combustible. Camina por la cubierta o toma el elevador al puente de mando.':'Tu nave está cargando. Camina con WASD y pulsa E para usar elevadores, puertas y tu nave.')+' En el puente está el timón: desde ahí pilotas la Estrella Madre, la única que cruza agujeros negros.';
   $('msFuel').hidden=false;$('msShip').textContent=SHIP.name;$('msHelm').hidden=false;msFuelUI();$('hangarUI').hidden=false;
   const tc=$('touch');tc.classList.add('walk');tc.hidden=!isTouch;$('joyhint').textContent='Arrastra para caminar';$('joyhint').hidden=false;
-  $('msHelm').textContent='Pilotar la '+(msOverride||curMC()).name;$('hgHint').textContent=$('hgHint').textContent.replace(/la Estrella Madre/g,'la '+(msOverride||curMC()).name);
+  $('msHelm').textContent='Pilotar la '+(msOverride||curMC()).name;{const tt=(msOverride||curMC()).id==='titan';$('msTour').hidden=!tt;$('msPick').hidden=FACTION==='umbra'||!!hostile;$('msPick').textContent=titanOn()?'Usar la nodriza de la galaxia':'Usar el Titán X-01';if(tt&&!hostile)setTimeout(()=>{if(S.state==='mother')openTitanTour(true);},400);}$('hgHint').textContent=$('hgHint').textContent.replace(/la Estrella Madre/g,'la '+(msOverride||curMC()).name);
   if(hostile){$('msFuel').hidden=true;$('hgEye').textContent='⚠ Nave enemiga · '+(msOverride.cls||'');$('hgHint').textContent='Te infiltraste en una nave de la facción enemiga: aquí no te cargan combustible y los guardias te van a atacar. ¡Vuelve a tu nave!';}
   hgCam.position.copy(MS.camPos);hgCam.lookAt(MS.look);fadeFlash();if(actx)musicMuffle(true);}
 function msFuelUI(){const f=S.fuel/S.fuelMax,full=f>=.999;$('msPct').textContent=Math.floor(f*100)+'%';$('msBar').style.transform=`scaleX(${f})`;$('msBar').classList.toggle('full',full);
