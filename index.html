@@ -1951,13 +1951,13 @@ const TT_ROOMS={
  bodega:{n:'Bodega y casilleros',v:['49','50'],x:['cruce','hangar']},
  fuera:{n:'Cabina por fuera',v:['15','16','17','18'],x:['hangar']}};
 const TT={room:'hangar',i:0,anim:null};
-function ttShow(){const R=TT_ROOMS[TT.room],k=R.v[((TT.i%R.v.length)+R.v.length)%R.v.length];const im=$('ttImg');im.src='titanx/i'+k+'.webp';$('ttRoom').textContent=R.n;$('ttN').textContent=(((TT.i%R.v.length)+R.v.length)%R.v.length+1)+' / '+R.v.length;
+function ttShow(){const R0=TT.room,R=TT_ROOMS[TT.room],k=R.v[((TT.i%R.v.length)+R.v.length)%R.v.length];const im=$('ttImg');titanSrc('i'+k,s=>{if(TT.room===R0)im.src=s;});$('ttRoom').textContent=R.n;$('ttN').textContent=(((TT.i%R.v.length)+R.v.length)%R.v.length+1)+' / '+R.v.length;
   $('ttExits').innerHTML=R.x.map(x=>'<button type="button" data-r="'+x+'">'+TT_ROOMS[x].n+'</button>').join('');$('ttHelm').hidden=TT.room!=='cabina';}
 function ttGo(r){TT.room=r;TT.i=0;ttShow();if(actx&&!S.muted)tone('sine',420,640,.1,.04);}
-function openTitanTour(arrive){const o=$('titanTour');o.hidden=false;if(typeof Image!=='undefined')for(let k=15;k<=50;k++){const p=new Image();p.src='titanx/i'+k+'.webp';}
+function openTitanTour(arrive){const o=$('titanTour');o.hidden=false;titanPack();
   if(arrive){o.classList.add('anim');const seq=['19','20','21','22','23','24','25'];let i=0;$('ttRoom').textContent='Abriendo el portón del hangar';$('ttN').textContent='';
     if(actx&&!S.muted){noise(2.4,.05,260);tone('sawtooth',50,80,2.4,.04);}
-    const step=()=>{if(o.hidden)return;$('ttImg').src='titanx/i'+seq[i]+'.webp';i++;if(i<seq.length)TT.anim=setTimeout(step,i===seq.length-1?900:520);else{o.classList.remove('anim');TT.anim=null;ttGo('hangar');say('Bienvenido a bordo del Titán X-01.');}};step();}
+    const step=()=>{if(o.hidden)return;titanSrc('i'+seq[i],s=>{$('ttImg').src=s;});i++;if(i<seq.length)TT.anim=setTimeout(step,i===seq.length-1?900:520);else{o.classList.remove('anim');TT.anim=null;ttGo('hangar');say('Bienvenido a bordo del Titán X-01.');}};step();}
   else ttGo(TT.room||'hangar');}
 function closeTitanTour(){if(TT.anim){clearTimeout(TT.anim);TT.anim=null;}$('titanTour').classList.remove('anim');$('titanTour').hidden=true;}
 function curMC(){if(msOverride&&(S.state==='mother'||S.state==='mlaunch'))return msOverride;if(FACTION!=='umbra'&&titanOn())return TITAN;const l=facList(FACTION);return l[S.lvl%l.length];}
@@ -1965,8 +1965,10 @@ function rivalMC(){const f=FACTION==='umbra'?'alianza':'umbra',l=facList(f);retu
 function mcHex(c){return '#'+new THREE.Color(c).getHexString();}
 const TITAN={id:'titan',name:'Titán X-01',cls:'Clase Titán',hull:0x5a5e66,glow:0x40d8ff,style:0,d:'Nave nodriza de combate con hangar, cabina de mando, comedor, sala de descanso y mirador al espacio.'};
 function titanOn(){try{return localStorage.getItem('hde_titan')!=='0';}catch(_){return true;}}
-const TITAN_L=110,TITAN_TEX={};
-function titanTex(k){if(!TITAN_TEX[k]){const t=new THREE.TextureLoader().load('titanx/t'+k+'.webp');t.anisotropy=4;TITAN_TEX[k]=t;}return TITAN_TEX[k];}
+const TITAN_L=110,TITAN_TEX={};let TPACK=null,TPACK_P=null;
+function titanPack(){if(!TPACK_P)TPACK_P=(typeof fetch==='function'?fetch('titanp/pack.json').then(r=>r.json()).then(j=>{TPACK=j;return j;}).catch(()=>{TPACK={};return TPACK;}):Promise.resolve({}));return TPACK_P;}
+function titanSrc(k,cb){titanPack().then(p=>cb(p[k]||'titanx/'+k+'.webp'));}
+function titanTex(k){if(!TITAN_TEX[k]){const t=new THREE.Texture();t.anisotropy=4;TITAN_TEX[k]=t;if(typeof Image!=='undefined')titanSrc('t'+k,src=>{const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true;};im.src=src;});}return TITAN_TEX[k];}
 /* vista: [imagen, espejo, ancho relativo] */
 function titanView(az,el){const R=az>=0,A=Math.abs(az)*180/Math.PI;
   if(el>1.05)return ['05',false,1,'top'];if(el<-1.05)return ['06',false,1,'top'];
@@ -1977,7 +1979,7 @@ function buildMotherTitan(asPlayer){const g=new THREE.Group();for(const k of ['0
   const mat=new THREE.SpriteMaterial({map:titanTex('02'),transparent:true,alphaTest:.25,depthWrite:true,fog:false});const sp=new THREE.Sprite(mat);g.add(sp);
   const v=new THREE.Vector3(),q=new THREE.Quaternion(),cp=new THREE.Vector3(),cr=new THREE.Vector3(),cu=new THREE.Vector3(),up=new THREE.Vector3(),no=new THREE.Vector3();
   sp.onBeforeRender=(r,s,cam)=>{g.getWorldPosition(v);g.getWorldQuaternion(q);cam.getWorldPosition(cp);const d=cp.sub(v).applyQuaternion(q.clone().invert());const L=d.length()||1;d.multiplyScalar(1/L);
-    const el=Math.asin(clamp(d.y,-1,1)),az=Math.atan2(d.x,-d.z);const [k,mir,wf,top]=titanView(az,el);const tx=titanTex(k);if(mat.map!==tx){mat.map=tx;mat.needsUpdate=true;}
+    const el=Math.asin(clamp(d.y,-1,1)),az=Math.atan2(d.x,-d.z);const [k,mir,wf,top]=titanView(az,el);const tx=titanTex(k);if(mat.map!==tx){mat.map=tx;mat.needsUpdate=true;}mat.opacity=tx.image?1:0;
     const im=tx.image;const ar=im&&im.width?im.height/im.width:.5;const ws=g.getWorldScale(cp).x||1,W=TITAN_L*wf;sp.scale.set(W*(mir?-1:1),W*ar,1);
     const e=cam.matrixWorld.elements;cr.set(e[0],e[1],e[2]);cu.set(e[4],e[5],e[6]);
     if(top){no.set(0,0,-1).applyQuaternion(q);mat.rotation=Math.atan2(no.dot(cu),no.dot(cr))-Math.PI;}
