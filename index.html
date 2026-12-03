@@ -3042,9 +3042,16 @@ function drawPortrait(c,lk){const x=c.getContext('2d'),W=c.width,H=c.height,cx=W
 /* ---------- HANGAR 3D: el piloto camina y elige ---------- */
 let HG=null;const hgCam=new THREE.PerspectiveCamera(58,1,.1,1500),arCam=new THREE.PerspectiveCamera(50,1,.1,500);
 /* ---------- acercar / alejar la cámara del piloto ---------- */
-const ZOOMS=[{k:'cerca',f:.55,t:'🔍 Cerca'},{k:'normal',f:1,t:'🔍 Normal'},{k:'lejos',f:1.35,t:'🔍 Lejos'}];let zoomI=1;try{const z=+localStorage.getItem('hde_zoom');if(z>=0&&z<3)zoomI=z;}catch(_){}
-function zr(sc,cam){const f=ZOOMS[zoomI].f;if(f===1){renderer.render(sc,cam);return;}const f0=cam.fov;cam.fov=Math.min(110,f0*f);cam.updateProjectionMatrix();renderer.render(sc,cam);cam.fov=f0;cam.updateProjectionMatrix();}
-function zoomCycle(){zoomI=(zoomI+2)%3;try{localStorage.setItem('hde_zoom',zoomI);}catch(_){}zoomUI();if(actx&&!S.muted)tone('sine',600+zoomI*120,800,.08,.04);}
+const ZOOMS=[{k:'cerca',f:.55,t:'🔍 Cerca'},{k:'normal',f:1,t:'🔍 Normal'},{k:'lejos',f:1.35,t:'🔍 Lejos'},{k:'pantalla',f:1,t:'🔍 Pantalla'}];let zoomI=1;try{const z=+localStorage.getItem('hde_zoom');if(z>=0&&z<4)zoomI=z;}catch(_){}
+const ZF={c:null,q:null};
+/* vista de pantalla entera: el piloto llena toda la pantalla, de la cabeza a los pies */
+function zrFull(sc,cam){const w=PW_ME;if(!w||!w.g.visible)return false;let p=w.g;while(p.parent)p=p.parent;if(p!==sc)return false;
+  if(!ZF.c){ZF.c=new THREE.Vector3();ZF.q=new THREE.Quaternion();}const sp=w.g.children.find(o=>o.isSprite);const H=(sp?sp.scale.y:3)*w.g.scale.y;
+  w.g.getWorldPosition(ZF.c);ZF.c.y+=H*.5;const d=Math.max(.5,cam.position.distanceTo(ZF.c));
+  const f0=cam.fov;ZF.q.copy(cam.quaternion);cam.lookAt(ZF.c);cam.fov=Math.max(6,Math.min(100,2*Math.atan(H*.53/d)*180/Math.PI));cam.updateProjectionMatrix();
+  renderer.render(sc,cam);cam.fov=f0;cam.quaternion.copy(ZF.q);cam.updateProjectionMatrix();return true;}
+function zr(sc,cam){if(ZOOMS[zoomI].k==='pantalla'&&zrFull(sc,cam))return;const f=ZOOMS[zoomI].f;if(f===1){renderer.render(sc,cam);return;}const f0=cam.fov;cam.fov=Math.min(110,f0*f);cam.updateProjectionMatrix();renderer.render(sc,cam);cam.fov=f0;cam.updateProjectionMatrix();}
+function zoomCycle(){zoomI=[2,0,3,1][zoomI];try{localStorage.setItem('hde_zoom',zoomI);}catch(_){}zoomUI();if(actx&&!S.muted)tone('sine',600+zoomI*120,800,.08,.04);}
 function zoomUI(){const b=$('zoomBtn');if(!b)return;b.textContent=ZOOMS[zoomI].t;const st=S.state,on=(st==='titan'&&TI)||(st==='city'&&CT)||(st==='hangar'&&HG)||(st==='explore'&&EX)||(st==='mother'&&MS)||(st==='arena'&&AR);b.hidden=!on;}
 function hgResize(){const a=innerWidth/innerHeight,pt=innerWidth<innerHeight;hgCam.aspect=a;hgCam.fov=pt?76:58;hgCam.updateProjectionMatrix();arCam.aspect=a;arCam.fov=pt?74:50;arCam.updateProjectionMatrix();}
 addEventListener('resize',hgResize);hgResize();
