@@ -2100,6 +2100,31 @@ function buildTitanInterior(){const sc=new THREE.Scene();sc.background=new THREE
   const pw=pilotWalker();pw.g.position.set(0,0,22);sc.add(pw.g);
   return {sc,rects,near,gate:TI_tmp.gate,myShip,pring,pilot:{w:pw,x:0,z:22,face:Math.PI,ph:0},camYaw:Math.PI,camPos:new THREE.Vector3(0,9,40),look:new THREE.Vector3(0,3,24),t:0,near0:null};}
 const TI_tmp={};
+const CK={ray:new THREE.Raycaster(),a:new THREE.Vector3(),b:new THREE.Vector3(),d:new THREE.Vector3(),o:new THREE.Vector3(),l:new THREE.Vector3(),p:new THREE.Vector3()};
+function camBlk(sc){const u=sc.userData;u.ckT=(u.ckT||0)+1;if(u.ckBlk&&u.ckN===sc.children.length&&u.ckT%240)return u.ckBlk;
+  const a=[];sc.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.visible)return;const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m||m.side===THREE.BackSide||(m.transparent&&m.opacity<.5)||m.depthWrite===false)return;
+    for(let p=o;p;p=p.parent)if(p.userData.noCam||(PW_ME&&p===PW_ME.g))return;
+    const g=o.geometry;if(!g)return;if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingSphere)return;const r=g.boundingSphere.radius*(o.matrixWorld&&o.matrixWorld.getMaxScaleOnAxis?o.matrixWorld.getMaxScaleOnAxis():1);if(r<.3||r>600)return;a.push(o);});
+  u.ckBlk=a;u.ckN=sc.children.length;return a;}
+function ckFree(blk,t,p){CK.d.subVectors(p,t);const L=CK.d.length();if(L<.01)return L;CK.d.multiplyScalar(1/L);CK.ray.set(t,CK.d);CK.ray.near=0;CK.ray.far=L+.4;const hh=CK.ray.intersectObjects(blk,false);return hh.length?Math.max(0,hh[0].distance-.4):L;}
+function camKeep(sc,tx,ty,tz,G,dt){const blk=camBlk(sc),t=CK.a.set(tx,ty,tz),st=G.ck||(G.ck={off:0,offT:0,hold:0,snap:true});
+  const base=CK.o.subVectors(G.camPos,t);const L=base.length()||1;
+  const rot=(off,out)=>{const c=Math.cos(off),s=Math.sin(off);return out.set(t.x+base.x*c+base.z*s,t.y+base.y,t.z-base.x*s+base.z*c);};
+  const f0=ckFree(blk,t,rot(0,CK.b))/L;
+  if(f0>.85){st.hold+=dt;if(st.hold>.35)st.offT=0;}else st.hold=0;
+  const fc=ckFree(blk,t,rot(st.off,CK.b))/L;
+  /* lo tapan: buscar rápido el ángulo más despejado alrededor del piloto */
+  if(fc<.55&&f0<.6){let best=st.offT,bs=-9;for(const o of [0,.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,Math.PI]){const f=Math.min(1,ckFree(blk,t,rot(o,CK.b))/L);const sco=f-Math.abs(o)*.05-Math.abs(o-st.off)*.03;if(sco>bs){bs=sco;best=o;}}st.offT=best;}
+  st.off+=(st.offT-st.off)*Math.min(1,dt*7);
+  rot(st.off,CK.b);const fr=ckFree(blk,t,CK.b);CK.d.subVectors(CK.b,t);const L2=CK.d.length()||1;const k=Math.max(.15,Math.min(1,fr/L2));
+  CK.l.copy(t).addScaledVector(CK.d,k);
+  /* nunca dejar la cámara del otro lado de una pared */
+  const cur=hgCam.position;const blocked=st.snap||ckFree(blk,t,cur)<cur.distanceTo(t)-.05;
+  if(blocked)cur.copy(CK.l);else cur.lerp(CK.l,Math.min(1,dt*12));st.snap=false;
+  CK.b.copy(G.look).lerp(t,Math.min(.85,Math.abs(st.off)*.7+(1-k)*.6));hgCam.lookAt(CK.b);}
+function camApply(G,dt){const p=G.pilot,w=p&&p.w;
+  if(w&&w.g&&w.g.visible&&!G.drive&&G.mode!=='gal'&&!G.arrive&&!G.launch&&G.sc){try{w.g.getWorldPosition(CK.p);camKeep(G.sc,CK.p.x,CK.p.y+1.7,CK.p.z,G,dt);return;}catch(e){}}
+  hgCam.position.copy(G.camPos);hgCam.lookAt(G.look);if(G.ck)G.ck.snap=true;}
 function tiInside(x,z){for(const r of TI.rects)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)return r;return null;}
 function enterTitan(f0){S.state='titan';firing=false;$('hud').hidden=true;setLandUI(null);setDockUI(false);$('orbitHud').hidden=true;
   TI=buildTitanInterior();TI.f0=f0;TI.arrive={t:0};TI.myShip.position.set(0,7,70);
@@ -2111,22 +2136,22 @@ function tiUpdate(dt){const G=TI;if(!G)return;G.t+=dt;const pv=G.pilot,t=G.t;
   if(G.arrive){const A=G.arrive;A.t+=dt;const u=A.t,sm=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};const o=sm(u/1.6)*(1-sm((u-4.8)/1.4));for(const g of G.gate)g.o.position.x=g.sd*(6.5+o*12);
     const p=u<1.4?0:sm((u-1.4)/2.6);G.myShip.position.set(0,7-5.3*sm((u-3.2)/1.2),70-34*p);
     const k=Math.min(1,dt*2.5);if(u<4.2){cyTmp.set(-10,6,24);hgCam.position.lerp(cyTmp,k);G.look.lerp(cyTmp.set(G.myShip.position.x,G.myShip.position.y,G.myShip.position.z),k*1.5);hgCam.lookAt(G.look);}
-    pv.w.g.visible=u>4.4;if(u>6.4||A.skip){G.arrive=null;for(const g of G.gate)g.o.position.x=g.sd*6.5;G.myShip.position.set(0,1.7,36);pv.w.g.visible=true;pv.w.g.rotation.y=pv.face;hgCam.position.set(pv.x,4.2,pv.z+7);G.look.set(pv.x,1.6,pv.z-4);hgCam.lookAt(G.look);$('touch').hidden=!isTouch;$('tiHint').hidden=false;
+    pv.w.g.visible=u>4.4;if(u>6.4||A.skip){G.arrive=null;for(const g of G.gate)g.o.position.x=g.sd*6.5;G.myShip.position.set(0,1.7,36);pv.w.g.visible=true;pv.w.g.rotation.y=pv.face;hgCam.position.set(pv.x,4.2,pv.z+7);G.camPos.copy(hgCam.position);G.ck=null;G.look.set(pv.x,1.6,pv.z-4);hgCam.lookAt(G.look);$('touch').hidden=!isTouch;$('tiHint').hidden=false;
       say('Bienvenido a bordo del Titán X-01. Camina por la nave.');msg('Titán X-01 · Hangar','#7fd4ff',2);}
     return;}
   /* combustible se carga solo en el hangar */
   if(S.fuel<S.fuelMax){S.fuel=Math.min(S.fuelMax,S.fuel+S.fuelMax/14*dt);}
   if(G.look2){G.look2.t-=dt;const w=G.look2;cyTmp.set(-15,3.2,-33);hgCam.position.lerp(cyTmp,Math.min(1,dt*2));G.look.lerp(cyTmp.set(-30,4,-33),Math.min(1,dt*2));hgCam.lookAt(G.look);
-    if(w.t<=0||keys.w||keys.a||keys.s||keys.d||Math.hypot(joy.x,joy.y)>.2)G.look2=null;return;}
+    if(w.t<=0||keys.w||keys.a||keys.s||keys.d||Math.hypot(joy.x,joy.y)>.2){G.look2=null;G.camPos.copy(hgCam.position);G.ck=null;}return;}
   let ix=(keys.a||keys.arrowleft?-1:0)+(keys.d||keys.arrowright?1:0)+joy.x,iz=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m;}
   const fx=Math.sin(G.camYaw),fz=Math.cos(G.camYaw);const mvx=fx*(-iz)+(-fz)*ix,mvz=fz*(-iz)+fx*ix;const moving=m>.08,spd=7.5;
   if(moving){const nx=pv.x+mvx*spd*dt,nz=pv.z+mvz*spd*dt;if(tiInside(nx,nz)){pv.x=nx;pv.z=nz;}else if(tiInside(nx,pv.z))pv.x=nx;else if(tiInside(pv.x,nz))pv.z=nz;
-    pv.face=Math.atan2(mvx,mvz);pv.ph+=dt*11;if(-iz>-.3)G.camYaw+=angD(pv.face,G.camYaw)*Math.min(1,dt*1.6);}
+    pv.face=Math.atan2(mvx,mvz);pv.ph+=dt*11;if(-iz>-.3)G.camYaw+=angD(pv.face,G.camYaw)*Math.min(1,dt*3.2);}
   const w=pv.w;w.g.position.set(pv.x,0,pv.z);w.g.rotation.y+=angD(pv.face,w.g.rotation.y)*Math.min(1,dt*10);animWalk(w,pv.ph,moving?1:0);
   /* cámara detrás del piloto, sin salirse de la sala */
   const r0=tiInside(pv.x,pv.z)||{h:6};const hc=Math.min(r0.h-1.2,4.2),dist=r0.h>9?7.5:6.2;let cx=pv.x-Math.sin(G.camYaw)*dist,cz=pv.z-Math.cos(G.camYaw)*dist;
   for(let s=1;s>=0;s-=.1){const tx=pv.x+(cx-pv.x)*s,tz=pv.z+(cz-pv.z)*s;if(tiInside(tx,tz)||s===0){cx=tx;cz=tz;break;}}
-  cyTmp.set(cx,hc,cz);hgCam.position.lerp(cyTmp,Math.min(1,dt*5));G.look.lerp(cyTmp.set(pv.x+Math.sin(G.camYaw)*4,1.6,pv.z+Math.cos(G.camYaw)*4),Math.min(1,dt*6));hgCam.lookAt(G.look);
+  G.camPos.lerp(cyTmp.set(cx,hc,cz),Math.min(1,dt*9));G.look.lerp(cyTmp.set(pv.x+Math.sin(G.camYaw)*3,1.6,pv.z+Math.cos(G.camYaw)*3),Math.min(1,dt*9));camKeep(G.sc,pv.x,1.7,pv.z,G,dt);
   /* lugares */
   let nn=null;for(const p of G.near)if(Math.hypot(pv.x-p.x,pv.z-p.z)<p.r){nn=p;break;}
   const rr=tiInside(pv.x,pv.z);if(rr&&!rr.door&&$('tiTitle').textContent!==rr.name)$('tiTitle').textContent=rr.name;
@@ -3172,7 +3197,7 @@ function pilotOutfit(p){let o=null;try{o=localStorage.getItem('hde_outfit_'+pilo
 function pilotBody(p){if(!p||!p.img)return null;const sl=pilotSlug(p);if(p.outfits)return 'pilots/b-'+sl+'-'+pilotOutfit(p)+'.webp';if(/^u-/.test(sl))return 'pilots/b-'+sl.slice(2)+'.webp';return BODY_OK.has(sl)?'pilots/b-'+sl+'.webp':null;}
 const VIEWS_OK=new Set(['selene','nova','kira','yuna','valkyria','valentina','azara','zahara','nyx','inti-kallpa','yareli-sol','tupaq-rayen','sayri-luz','citlali-yana','atzin-puma','ixchel-vera','killa-montes','amaru-qori','nahui-tepal','tali-venn','amaya-kest','jorin-vale','rhem-solar','nira-dael','zara-kai','tomas-ryde','ren-tavik','kess-ardan','elian-mora','inti-kallpa-armadura','ixchel-vera-armadura','citlali-yana-armadura','yareli-sol-armadura','nahui-tepal-armadura','killa-montes-armadura','atzin-puma-armadura','tupaq-rayen-armadura','amaru-qori-armadura','nyx-tal','sayri-luz-armadura','u-ythril','u-kthor','u-zhessa','u-zorvex','u-razhik','u-morgax','u-xal-vek','u-thrak','u-reth-ix','u-xeroth','u-sirak','u-vorlath','u-thulvex','u-jhezza','u-vyrak','u-ommul','u-drakth','u-aurkon','u-thulrak','u-morth','u-varkul','u-ulkara','u-gravok','u-korrum','u-kraz-vor']);
 function pilotViews(p){if(!p)return null;let sl=pilotSlug(p);if(p.outfits){const o=pilotOutfit(p);if(o!=='guerrero')sl+='-'+o;}if(!VIEWS_OK.has(sl))return null;const o={};for(const v of (p.moves?['front','left','right','back','crouch','front_w1','front_w2','left_w','right_w','back_w1','back_w2'].concat(p.moves===2?['jump']:[]):['front','left','right','back']))o[v]='pilots/v-'+sl+'-'+v+'.webp';return o;}
-function pilotWalker(){const w=buildPilotDoll(PILOT.look,PILOT.acc,PILOT.img,isDraco()||/\/u-/.test(PILOT.img||''),pilotBody(PILOT),pilotViews(PILOT));w.me=true;PW_ME=w;return w;}
+function pilotWalker(){const w=buildPilotDoll(PILOT.look,PILOT.acc,PILOT.img,isDraco()||/\/u-/.test(PILOT.img||''),pilotBody(PILOT),pilotViews(PILOT));w.me=true;PW_ME=w;w.g.traverse(o=>{if(o.isSprite&&o.material){o.material.depthTest=false;o.renderOrder=60;}});return w;}
 const WALK_ST=['hangar','mother','city','explore'];
 function dollAction(type){const w=PW_ME;if(!w||!w.g.visible||!WALK_ST.includes(S.state))return;const D=w.D,now=performance.now()/1000;
   if(type==='jump'){if(S.state==='explore'){exJump();return;}if(D.hop)return;D.hop=now;if(actx&&!S.muted)tone('sine',300,700,.18,.06);return;}
@@ -3336,7 +3361,7 @@ function hgUpdate(dt){const G=HG;G.t+=dt;const t=G.t;
     if(lt>4.6)$('flash').style.opacity=Math.min(1,(lt-4.6)/.6);
     if(lt>=5.3){finishLaunch();return;}}
   intruderUpdate(G,dt);if(HG!==G)return;
-  G.sparks.update(dt);hgCam.position.copy(G.camPos);hgCam.lookAt(G.look);}
+  G.sparks.update(dt);camApply(G,dt);}
 
 /* ---------- INTERIOR DE LA NAVE NODRIZA ---------- */
 let MS=null;
@@ -3560,7 +3585,7 @@ function msUpdate(dt){const G=MS;G.t+=dt;const t=G.t,pv=G.pilot;
   else if(G.deck==='up'||(G.ride&&G.ride.up&&G.ride.t>1.3)){msTmp.set(pv.x*.5,pv.y+5.5,Math.max(36,pv.z-11));G.camPos.lerp(msTmp,Math.min(1,dt*3));G.look.lerp(msTmp.set(pv.x*.6,pv.y+2.6,pv.z+8),Math.min(1,dt*4));}
   else{msTmp.set(pv.x*.7,pv.y+7.4,Math.min(60.5,pv.z+12.5));G.camPos.lerp(msTmp,Math.min(1,dt*4));G.look.lerp(msTmp.set(pv.x,pv.y+1.8,pv.z-5),Math.min(1,dt*5));}
   intruderUpdate(G,dt);if(MS!==G)return;
-  G.sparks.update(dt);hgCam.position.copy(G.camPos);hgCam.lookAt(G.look);}
+  G.sparks.update(dt);camApply(G,dt);}
 
 /* ---------- CIUDADES EN LOS PLANETAS ---------- */
 let CT=null;
@@ -3794,7 +3819,7 @@ function cityUpdate(dt){const G=CT;G.t+=dt;const t=G.t,pv=G.pilot;
   if(G.mode==='gal'){const b=G.st.gal.board;cyTmp.set(b.x-15,4.6,b.z);G.camPos.lerp(cyTmp,Math.min(1,dt*3));G.look.lerp(cyTmp.set(b.x,4.6,b.z),Math.min(1,dt*4));pv.w.g.position.set(b.x-12.5,0,b.z+1.5);pv.w.g.rotation.y=Math.PI/2;pv.w.armR.rotation.x=-1.5;}
   else if(G.fromCitadel&&citCam(G,pv,dt)){}
   else{const hz=G.fromCitadel?Math.max(0,Math.min(1,(pv.z-40)/30)):0;cyTmp.set(pv.x*.85,8+hz*9,pv.z+13+hz*13);G.camPos.lerp(cyTmp,Math.min(1,dt*4));G.look.lerp(cyTmp.set(pv.x,2+hz*7,pv.z-6-hz*8),Math.min(1,dt*5));}
-  G.sparks.update(dt);hgCam.position.copy(G.camPos);hgCam.lookAt(G.look);}
+  G.sparks.update(dt);camApply(G,dt);}
 
 /* ---------- EXPLORACIÓN: CÁPSULA DE ATERRIZAJE, ROVER Y RETOS DE CADA GALAXIA ---------- */
 /* un mundo distinto en cada galaxia: lunas, asteroides y planetas sin ciudades */
